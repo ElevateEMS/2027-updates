@@ -54,7 +54,7 @@
   const SCRIPT_URL = () => (typeof APPS_SCRIPT_URL === 'string' ? APPS_SCRIPT_URL : '');
 
   const sample = {
-    getAssignmentStatus: () => ({ items: state.items }),
+    getAssignmentStatus: () => ({ items: state.items, pwReview: PW_SAMPLES[state.pwReview || ''] || null }),
     getAssignmentDeadlines: () => ({ deadlines: {
       firstClassPaperwork: 'Due by the first day of class',
       orientationRoster: 'Due by the first day of class',
@@ -73,6 +73,10 @@
     loadDraft: () => ({ found: !!state.draft, draft: state.draft }),
     getOrientationRosterInfo: () => ({ info: rosterInfo() })
   };
+  // Paperwork review (Patient Contacts card): picked in the yellow bar (preview only).
+  const PW_SAMPLES = { approved: { status: 'approved', note: '' },
+    revisions: { status: 'revisions', note: 'Contact #3 is missing the preceptor signature. Please add it and resubmit.' },
+    rejected: { status: 'rejected', note: 'These contacts were not from a ride-along shift.' } };
   // Orientation Roster card: which state to show is picked in the yellow bar (preview only).
   const ROSTER_STATES = [['locked', 'Opens later'], ['open', 'Sign now'], ['overdue', 'Overdue'], ['signed', 'Signed'], ['absent', 'Marked absent']];
   function rosterInfo() {
@@ -153,7 +157,8 @@
     bar.id = 'preview-bar';
     bar.innerHTML = '<b>PREVIEW SITE</b> · real logins, sample data · not the real Student Portal · '
       + '<button type="button" id="preview-reset">Reset sample data</button>'
-      + ' · Roster card: <select id="preview-roster"></select>';
+      + ' · Roster card: <select id="preview-roster"></select>'
+      + ' · Paperwork review: <select id="preview-pw"><option value="">None</option><option value="approved">Approved</option><option value="revisions">Needs revisions</option><option value="rejected">Rejected</option></select>';
     bar.style.cssText = 'background:#fff4d6;color:#5c4300;border-bottom:1px solid #ecd9a6;padding:7px 16px;text-align:center;'
       + 'font:500 13.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;position:relative;z-index:9999;';
     document.body.prepend(bar);
@@ -171,6 +176,10 @@
     sel.value = state.rosterState || 'open';
     sel.style.cssText = 'font:inherit;color:inherit;background:#fff;border:1px solid #ecd9a6;border-radius:6px;padding:1px 4px;';
     sel.onchange = () => { state.rosterState = sel.value; save(state); if (typeof loadRosterInfo_ === 'function') loadRosterInfo_(); };
+    const pw = bar.querySelector('#preview-pw');
+    pw.value = state.pwReview || '';
+    pw.style.cssText = sel.style.cssText;
+    pw.onchange = () => { state.pwReview = pw.value; save(state); if (typeof loadAssignmentStatus === 'function') loadAssignmentStatus(); };
     const btn = bar.querySelector('#preview-reset');
     btn.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;';
     btn.onclick = () => { if (confirm('Clear the sample submissions and start fresh?')) { localStorage.removeItem(STORE_KEY); location.reload(); } };

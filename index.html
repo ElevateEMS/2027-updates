@@ -1103,6 +1103,12 @@
   .ai-ra-foot{font-size:12.5px; color:#5a6b76; line-height:1.45; margin:4px 0 10px;}
   .ai-btn-quiet{background:var(--navy);}
   .ai-btn-quiet:hover{background:#0b3d5a;}
+  .ai-pw-review{padding:10px 14px; border-radius:8px; font-size:13.5px; line-height:1.45; color:var(--navy); margin:0 0 12px;}
+  .ai-pw-review.approved{background:#EAF5EC; border:1px solid #B9DDBF;}
+  .ai-pw-review.revisions{background:#FFF6D6; border:1px solid #F0D27A;}
+  .ai-pw-review.rejected{background:#FDECEA; border:1px solid #F2B8B0;}
+  .ai-pw-review .pw-note{display:block; margin-top:6px; padding:8px 10px; background:rgba(255,255,255,.7); border-radius:6px; white-space:pre-wrap;}
+  .ai-status.flag{background:#FFF6D6; color:#7A5600;}
   .ai-ra-done{padding:10px 14px; border-radius:8px; background:#EAF5EC; border:1px solid #B9DDBF; color:var(--navy); font-size:13.5px; margin:10px 0;}
   /* Orientation Roster card states */
   .ai-roster{margin-top:12px;}
@@ -1901,6 +1907,7 @@
     </div>
     <div class="ai-due" id="pcDue"></div>
     <div class="ai-desc">Submit your Clinical Training Record and Patient Contact Forms on the Submissions page.</div>
+    <div class="ai-pw-review" id="pwReviewBox" style="display:none;"></div>
     <!-- No data-link-btn here on purpose — unlike the other data-type="link"
          cards, this stays an ongoing worklist (students keep adding contacts
          even after "Submit / I'm Done"), so the button must always go back
@@ -5217,6 +5224,29 @@ function setAssignmentCollapsed_(itemEl, collapsed){
     head.removeAttribute('aria-expanded');
   }
 }
+// PAPERWORK REVIEW (set by Bella/Nick in the Admin app after they submit their contact sheets + Clinical Training
+// Record): shown on the Patient Contacts card. pwReview: { status: 'approved'|'revisions'|'rejected', note } or null.
+// Needs revisions / rejected keeps the card open and flags its badge so they can't miss it.
+function renderPwReview_(rv){
+  const box = document.getElementById('pwReviewBox');
+  const card = document.querySelector('.assignment-item[data-assignment="Ride Along Paperwork & Patient Contacts"]');
+  if(!box || !card) return;
+  const label = card.querySelector('[data-status-label]');
+  label.classList.remove('flag');
+  if(!rv || !rv.status){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  const note = rv.note ? '<span class="pw-note">' + escapeHtml_(rv.note) + '</span>' : '';
+  box.className = 'ai-pw-review ' + rv.status;
+  box.innerHTML = rv.status === 'approved' ? '✓ <b>Your paperwork was reviewed and approved.</b>'
+    : rv.status === 'revisions' ? '<b>Your paperwork needs revisions.</b> Please fix the following and resubmit on the Submissions page:' + note
+    : '<b>Your paperwork was not accepted.</b> Please contact us.' + note;
+  box.style.display = '';
+  if(rv.status !== 'approved'){
+    label.textContent = rv.status === 'revisions' ? 'Needs Revisions' : 'Not Accepted';
+    label.classList.add('flag');
+    setAssignmentCollapsed_(card, false);
+  }
+}
+
 // SCHEDULE RIDE ALONGS (v2). Self-schedule = agency name + checkbox, one submission (type "rideAlongsScheduled");
 // a Ride Along Request completes it too. info: { how: 'Requested'|'Self Scheduled', agency, date ('Jan 20') }.
 function markRideAlongsScheduled_(info){
@@ -5589,6 +5619,8 @@ async function loadAssignmentStatus(){
     // at the top of the Documentation page — but it's logged the same way,
     // so a prior signature collapses it to the summary view here too. Reset
     // first for the same stale-state reason as the cards above.
+    renderPwReview_(data.pwReview);
+
     document.getElementById('agreementLinkCard').style.display = '';
     document.getElementById('agreementSignedSummary').style.display = 'none';
     if(items["Ride Along Agreement"]){
