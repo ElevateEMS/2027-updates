@@ -701,7 +701,7 @@
   .req-mark{ color:#c0392b; }
   .opt-note-inline{ font-weight:400; color:var(--gray-text); font-size:11.5px; }
 
-  /* ---------- RIDE ALONG SUBNAV (renamed/merged from original header+nav) ---------- */
+  /* ---------- CLINICALS SUBNAV (renamed/merged from original header+nav) ---------- */
   .ra-subnav{
     background:var(--navy);
     padding:10px 20px;
@@ -1093,7 +1093,7 @@
   .ai-btn:hover{background:var(--deep-orange, #F47324);}
   .ai-btn:disabled{background:#c9c9c9; cursor:not-allowed;}
   .ai-checkbox-row{display:flex; align-items:center; gap:10px;}
-  /* Schedule Ride Alongs (v2) */
+  /* Schedule Clinicals (v2) */
   .ai-ra-opt{border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; background:var(--white);}
   .ai-ra-opt-h{font-weight:800; color:var(--navy); font-size:14px; margin-bottom:4px;}
   .ai-ra-opt p{margin:0 0 10px; font-size:13px; color:#5a6b76; line-height:1.45;}
@@ -1331,21 +1331,21 @@
     </div>
   </div>
 
-  <!-- Ride Along Readiness confirmation — shown when a student ticks the
-       Ride Along Readiness attestation, before anything is saved. Go Back
+  <!-- Clinical Readiness confirmation — shown when a student ticks the
+       Clinical Readiness attestation, before anything is saved. Go Back
        unticks the box; Yes runs the normal attestation save. Sibling of
        the .app-tab sections, same reasoning as ai-info-modal above. -->
   <div class="ai-modal-overlay" id="rar-confirm-modal" style="display:none;">
     <div class="ai-modal">
-      <h3>Confirm Ride Along Readiness</h3>
+      <h3>Confirm Clinical Readiness</h3>
       <p style="margin:0 0 8px;">By submitting, you are confirming that you have <b>actually completed</b> every item below. This is an official attestation that Elevate EMS uses to clear you for patient contacts, and it will go in your student record.</p>
       <ul>
         <li>All coursework through Module 2</li>
         <li>Reviewed patient assessment and vital signs skills videos</li>
         <li class="review-assess-line" style="display:none;">Attended a review session and demonstrated a patient assessment</li>
-        <li>Obtained CPR certification (if scheduling ride-alongs through Elevate EMS)</li>
-        <li>Completed and uploaded the Vital Signs Practice Assignment, <b>or</b> will complete it during your first scheduled ride-along <b>before</b> counting any patient contacts</li>
-        <li>Passed the Ride Along Readiness Quiz in JB Learning</li>
+        <li>Obtained CPR certification (if scheduling clinical shifts through Elevate EMS)</li>
+        <li>Completed and uploaded the Vital Signs Practice Assignment, <b>or</b> will complete it during your first scheduled clinical shift <b>before</b> counting any patient contacts</li>
+        <li>Passed the Clinical Readiness Quiz in JB Learning</li>
       </ul>
       <div class="pc-modal-btns">
         <button type="button" onclick="closeRideAlongReadinessConfirm_(false)">Go Back</button>
@@ -1664,7 +1664,7 @@
         <br><br>
         Signing up helps us know whether to hold the session that week. If no students are signed up by the morning before, the session will be canceled. We review responses each week to determine whether the session will be held.
         <br><br>
-        <span class="review-assess-line" style="display:none;"><b>Before your first ride-along, you must attend at least one review session and demonstrate a patient assessment.</b> Beyond that, sessions</span><span class="review-assess-off">These sessions</span> are optional and meant to support you as you move through the course at your own pace.
+        <span class="review-assess-line" style="display:none;"><b>Before your first clinical shift, you must attend at least one review session and demonstrate a patient assessment.</b> Beyond that, sessions</span><span class="review-assess-off">These sessions</span> are optional and meant to support you as you move through the course at your own pace.
         <br><br>
         <strong>Note:</strong> If you sign up for a review session and later become unavailable, you must update your response or notify an instructor as soon as possible. Instructors will wait up to 15 minutes for scheduled attendees before canceling the session. Students who sign up for a session and fail to attend without updating their response or notifying an instructor will be required to register for review sessions on a week-to-week basis moving forward.
       </div>
@@ -1758,11 +1758,11 @@
 
   <div class="assignment-item" data-assignment="Ride Along Agreement" data-type="link">
     <div class="ai-head">
-      <div class="ai-title">Ride Along Agreement &amp; Shirt Size</div>
+      <div class="ai-title">Clinical Agreement &amp; Shirt Size</div>
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
     <div class="ai-due" id="raDue"></div>
-    <div class="ai-desc">Complete your Ride Along Agreement and provide your shirt size and mailing address on the Documentation page.</div>
+    <div class="ai-desc">Complete your Clinical Agreement and provide your shirt size and mailing address on the Documentation page.</div>
     <button type="button" class="ai-btn" data-link-btn onclick="showAppTab('ridealong'); showPage('paperwork');">Go to Documentation →</button>
     <div class="ai-status-msg" data-status-msg></div>
   </div>
@@ -1829,7 +1829,7 @@
       </div>
       <span class="ai-status pending" data-status-label>Not Submitted</span>
     </div>
-    <div class="ai-due">Due before patient contacts can begin (date depends on your ride-along schedule).</div>
+    <div class="ai-due">Due before patient contacts can begin (date depends on your clinical shift schedule).</div>
     <div class="ai-instr-slot" data-info="vitalSigns"></div>
     <div class="ai-desc">Download the practice sheet, complete it, then upload your completed copy below.</div>
     <button type="button" class="ai-btn" style="margin-bottom:12px; background:var(--navy);" id="vitalsTemplateBtn" onclick="triggerFileDownload_('forms/Vital_Signs_Practice_Template.pdf', 'Vital signs practice assignment.pdf')">Download Template</button>
@@ -1839,19 +1839,19 @@
   </div>
 
   <div class="notice notice-orange" style="margin-bottom:16px;">
-    <b>Ride Along Readiness Quiz Reminder</b>
-    Before you can begin patient contacts, you must also pass the Ride Along Readiness Quiz in <a href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">JB Learning</a>.
+    <b>Clinical Readiness Quiz Reminder</b>
+    Before you can begin patient contacts, you must also pass the Clinical Readiness Quiz in <a href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">JB Learning</a>.
   </div>
 
   <!-- Review Session: Assessment (cohorts that require it: the server says so, reviewAssess). Attend a review session
-       and demonstrate a patient assessment before the first ride-along. Bella/Nick mark it in the Admin app (roster AE);
+       and demonstrate a patient assessment before the first clinical shift. Bella/Nick mark it in the Admin app (roster AE);
        status item "Review Session Assessment". Shows their next signed-up date (from the Review Session Sign-Up). -->
   <div class="assignment-item" data-assignment="Review Session Assessment" data-type="review-assess" id="reviewAssessCard" style="display:none;">
     <div class="ai-head">
       <div class="ai-title">Review Session: Assessment</div>
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
-    <div class="ai-due">Required before your first ride-along.</div>
+    <div class="ai-due">Required before your first clinical shift.</div>
     <div class="ai-desc">Attend a review session (Google Meet) and demonstrate a patient assessment. This is marked completed by your instructor after the session.</div>
     <div class="ai-roster-note" id="reviewAssessNext" style="display:none; margin:0 0 10px;"></div>
     <button type="button" class="ai-btn" onclick="goToReviewSignup_()">Sign Up for a Session</button>
@@ -1859,7 +1859,7 @@
 
   <div class="assignment-item" data-assignment="Ride Along Readiness" data-type="attest">
     <div class="ai-head">
-      <div class="ai-title">Ride Along Readiness Attestation</div>
+      <div class="ai-title">Clinical Readiness Attestation</div>
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
     <div class="ai-due"></div>
@@ -1872,53 +1872,53 @@
           <li>All coursework through Module 2</li>
           <li>Reviewed patient assessment and vital signs skills videos</li>
           <li class="review-assess-line" style="display:none;">Attended a review session and demonstrated a patient assessment</li>
-          <li>Obtained CPR certification (if scheduling ride-alongs through Elevate EMS)</li>
-          <li>Completed and uploaded the Vital Signs Practice Assignment, <b>or</b> will complete it during my first scheduled ride-along <b>before</b> counting any patient contacts</li>
-          <li>Passed the Ride Along Readiness Quiz in JB Learning</li>
+          <li>Obtained CPR certification (if scheduling clinical shifts through Elevate EMS)</li>
+          <li>Completed and uploaded the Vital Signs Practice Assignment, <b>or</b> will complete it during my first scheduled clinical shift <b>before</b> counting any patient contacts</li>
+          <li>Passed the Clinical Readiness Quiz in JB Learning</li>
         </ul>
       </label>
     </div>
     <div class="ai-status-msg" data-status-msg></div>
   </div>
 
-  <!-- Schedule Ride Alongs (v2, data-type="ra-schedule"): done when they either submit a Ride Along Request
+  <!-- Schedule Clinicals (v2, data-type="ra-schedule"): done when they either submit a Clinical Request
        (Requested) or self-schedule here (agency name + checkbox → Self Scheduled). One submission, no email. This is
-       the official record of where they ride (roster column O "Ride Alongs Scheduled"; agency in the Assignment Log).
-       Status item "Ride Alongs Scheduled" { how: 'Requested'|'Self Scheduled', agency, date }. See markRideAlongsScheduled_. -->
+       the official record of where they ride (roster column O "Clinicals Scheduled"; agency in the Assignment Log).
+       Status item "Clinicals Scheduled" { how: 'Requested'|'Self Scheduled', agency, date }. See markRideAlongsScheduled_. -->
   <div class="assignment-item" data-assignment="Ride Alongs Scheduled" data-type="ra-schedule" id="raScheduleCard">
     <div class="ai-head">
-      <div class="ai-title">Schedule Ride Alongs</div>
+      <div class="ai-title">Schedule Clinicals</div>
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
     <div class="ai-due" id="scheduleRaDue"></div>
     <div class="ai-ra-done" id="raScheduleDone" style="display:none;"></div>
     <div class="ai-ra-form" id="raScheduleForm">
-      <div class="ai-desc"><b style="color:var(--navy);">You have two options for ride-alongs.</b> Complete this once your ride-alongs are actually scheduled.</div>
+      <div class="ai-desc"><b style="color:var(--navy);">You have two options for clinical shifts.</b> Complete this once your clinical shifts are actually scheduled.</div>
       <div class="ai-ra-opt">
         <div class="ai-ra-opt-h">1. Self-Schedule</div>
-        <p>Call your local rescue squad and ask about setting up ride-alongs. Some departments also have a ride-along form on their website.</p>
+        <p>Call your local rescue squad and ask about setting up clinical shifts. Some departments also have a form for this on their website.</p>
         <label class="ai-ra-label" for="raAgency">Agency / clinical site name</label>
         <input type="text" id="raAgency" autocomplete="organization" placeholder="e.g. Henrico County Fire / EMS">
         <div class="ai-checkbox-row">
           <input type="checkbox" id="raSelfCheck">
-          <label for="raSelfCheck">I have self-scheduled my ride-alongs.</label>
+          <label for="raSelfCheck">I have self-scheduled my clinical shifts.</label>
         </div>
         <button type="button" class="ai-btn" id="raSelfSubmit" onclick="submitSelfScheduled_()">Submit</button>
         <div class="ai-status-msg" id="raSelfMsg"></div>
       </div>
       <div class="ai-ra-opt">
-        <div class="ai-ra-opt-h">2. Schedule Ride Alongs through Elevate EMS</div>
-        <p>Fill out a Ride Along Request form in the Student Portal using the button below. We'll set you up with an ambulance transport company (not 911). Requests need at least one month's notice, and you need your CPR certification first. This completes on its own once your request is submitted.</p>
-        <button type="button" class="ai-btn" onclick="showAppTab('ridealong'); showPage('request');">Go to Ride Along Request Forms</button>
+        <div class="ai-ra-opt-h">2. Schedule Clinicals through Elevate EMS</div>
+        <p>Fill out a Clinical Request form in the Student Portal using the button below. We'll set you up with an ambulance transport company (not 911). Requests need at least one month's notice, and you need your CPR certification first. This completes on its own once your request is submitted.</p>
+        <button type="button" class="ai-btn" onclick="showAppTab('ridealong'); showPage('request');">Go to Clinical Request Forms</button>
       </div>
     </div>
-    <p class="ai-ra-foot">All paperwork and documentation needed for your shifts are found on the Documentation page in the Patient Contacts section of the website, in addition to the physical copies mailed to you with your student shirt. Be sure that all pre-ride along requirements are met prior to beginning your ride alongs, including the Ride Along Readiness Attestation found above.</p>
+    <p class="ai-ra-foot">All paperwork and documentation needed for your shifts are found on the Documentation page in the Patient Contacts section of the website, in addition to the physical copies mailed to you with your student shirt. Be sure that all pre-clinical requirements are met prior to beginning your clinical shifts, including the Clinical Readiness Attestation found above.</p>
     <button type="button" class="ai-btn ai-btn-quiet" onclick="showAppTab('ridealong'); showPage('paperwork');">Go to Documentation</button>
   </div>
 
   <div class="assignment-item" data-assignment="Ride Along Paperwork & Patient Contacts" data-type="link">
     <div class="ai-head">
-      <div class="ai-title">Ride-Along Paperwork &amp; Patient Contacts</div>
+      <div class="ai-title">Clinical Paperwork &amp; Patient Contacts</div>
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
     <div class="ai-due" id="pcDue"></div>
@@ -2050,7 +2050,7 @@
 
   <div class="notice notice-orange">
     <b>Choose the Day That Fits Your Timeline</b>
-    Pick the earlier full CPR course if you plan to schedule your ride-alongs through Elevate EMS — you must have your CPR certification before scheduling ride-alongs with our clinical sites. Or check off at Academy Week if you don't need certification before then. Either option is open to any student.
+    Pick the earlier full CPR course if you plan to schedule your clinical shifts through Elevate EMS — you must have your CPR certification before scheduling clinical shifts with our clinical sites. Or check off at Academy Week if you don't need certification before then. Either option is open to any student.
   </div>
 
   <div class="notice notice-navy">
@@ -2082,7 +2082,7 @@
 
 <div class="ra-subnav" id="navTabs">
   <button data-page="paperwork" class="active" onclick="showPage('paperwork')"><span class="full-label">Documentation</span><span class="short-label">Docs</span></button>
-  <button data-page="request" onclick="showPage('request')"><span class="full-label">Ride Along Requests</span><span class="short-label">Ride Alongs</span></button>
+  <button data-page="request" onclick="showPage('request')"><span class="full-label">Clinical Requests</span><span class="short-label">Clinicals</span></button>
   <button data-page="contacts" onclick="showPage('contacts')"><span class="full-label">Submissions</span><span class="short-label">Submissions</span></button>
 </div>
 
@@ -2094,19 +2094,19 @@
   <div class="page active" id="page-paperwork">
 
     <div class="card" id="agreementLinkCard">
-      <div class="section-title">Ride Along Agreement</div>
-      <p class="lede" style="margin-bottom:16px;">Confirms your ride along plan, uniform/shipping info, and your acknowledgement of Elevate EMS ride along policies and requirements. Due on the first day of class, along with your remaining First-Class Paperwork signatures.</p>
-      <button type="button" class="ai-btn" onclick="showRideAlongAgreementPage()">Complete Ride Along Agreement</button>
+      <div class="section-title">Clinical Agreement</div>
+      <p class="lede" style="margin-bottom:16px;">Confirms your clinical plan, uniform/shipping info, and your acknowledgement of Elevate EMS clinical policies and requirements. Due on the first day of class, along with your remaining First-Class Paperwork signatures.</p>
+      <button type="button" class="ai-btn" onclick="showRideAlongAgreementPage()">Complete Clinical Agreement</button>
     </div>
 
     <div class="notice notice-navy" id="agreementSignedSummary" style="display:none;">
-      <b>&#10003; Ride Along Agreement Signed</b>
+      <b>&#10003; Clinical Agreement Signed</b>
       <div style="margin-top:6px;"><a href="#" id="agreementSignedPdfLink" target="_blank" style="color:var(--orange); font-weight:700;">View Signed PDF &#8599;</a></div>
     </div>
 
     <div class="card">
-      <div class="section-title">Ride-Along Paperwork</div>
-      <p class="lede" style="margin-bottom:16px;">Download and bring physical copies with you to your ride-alongs in order to collect preceptor signatures — every student needs these regardless of which agency you're riding with.</p>
+      <div class="section-title">Clinical Paperwork</div>
+      <p class="lede" style="margin-bottom:16px;">Download and bring physical copies with you to your clinical shifts in order to collect preceptor signatures — every student needs these regardless of which agency you're riding with.</p>
       <div class="download-list">
         <div class="download-item">
           <div>
@@ -2133,41 +2133,41 @@
     </div>
 
     <div class="notice notice-navy">
-      <b>Ride-Along Reminders</b>
+      <b>Clinical Reminders</b>
       <ul style="margin:8px 0 0 18px; padding:0;">
-        <li>Be sure to wear your class shirt to your ride-alongs — you're required to be identifiable as a student, and you're representing our program in these clinical settings</li>
+        <li>Be sure to wear your class shirt to your clinical shifts — you're required to be identifiable as a student, and you're representing our program in these clinical settings</li>
         <li>Be proactive — appropriately ask to assist with skills when opportunities arise</li>
         <li>Maintain professionalism at all times. You represent Elevate EMS</li>
         <li>Obtain all required preceptor signatures before leaving your shift (only needed on the Clinical Training Record)</li>
-        <li>Upload all completed ride-along paperwork on the Submissions page and bring physical copies with you to Academy Week to turn in</li>
+        <li>Upload all completed clinical paperwork on the Submissions page and bring physical copies with you to Academy Week to turn in</li>
       </ul>
     </div>
   </div>
 
   <!-- ============================================================ -->
-  <!-- PAGE 3: RIDE ALONG REQUEST                                    -->
+  <!-- PAGE 3: CLINICAL REQUEST                                    -->
   <!-- ============================================================ -->
   <div class="page" id="page-request">
 
     <div class="notice notice-orange">
-      <b>Ride Along Request Notice</b>
-      We require at least one month's notice when scheduling ride-alongs. Requests submitted with less notice may not be guaranteed a spot.
+      <b>Clinical Request Notice</b>
+      We require at least one month's notice when scheduling clinical shifts. Requests submitted with less notice may not be guaranteed a spot.
     </div>
 
     <div class="notice notice-red">
       <b>Attendance &amp; Cancellation Policy</b>
-      No call/no-shows are not acceptable. If you need to cancel, significant advance notice is required so that date can be given to another student. Late cancellations may result in the loss of clinical access, meaning you would need to arrange your own ride-along going forward. We rely on a strong relationship with our clinical sites and need to send them reliable students who show up, on time and prepared.
+      No call/no-shows are not acceptable. If you need to cancel, significant advance notice is required so that date can be given to another student. Late cancellations may result in the loss of clinical access, meaning you would need to arrange your own clinical shifts going forward. We rely on a strong relationship with our clinical sites and need to send them reliable students who show up, on time and prepared.
     </div>
 
     <div class="card">
-      <div class="section-title">Local (Virginia) Ride-Along Request</div>
-      <p class="lede" style="margin-bottom:16px;">Completing your ride-alongs through our Lifecare clinical site partner in Virginia.</p>
+      <div class="section-title">Local (Virginia) Clinical Request</div>
+      <p class="lede" style="margin-bottom:16px;">Completing your clinical shifts through our Lifecare clinical site partner in Virginia.</p>
       <button type="button" class="ai-btn" onclick="showRideAlongLocalPage()">Start Local (Lifecare) Request</button>
     </div>
 
     <div class="card">
-      <div class="section-title">Out-of-State Ride-Along Request</div>
-      <p class="lede" style="margin-bottom:16px;">Need help arranging a ride-along outside Virginia? Tell us your city/state and availability and we'll help connect you with a clinical site.</p>
+      <div class="section-title">Out-of-State Clinical Request</div>
+      <p class="lede" style="margin-bottom:16px;">Need help arranging a clinical shift outside Virginia? Tell us your city/state and availability and we'll help connect you with a clinical site.</p>
       <button type="button" class="ai-btn" onclick="showRideAlongOutOfStatePage()">Start Out-of-State Request</button>
     </div>
 
@@ -2236,7 +2236,7 @@
         <div id="tr-body">
           <div id="tr-saved-note" style="display:none;" class="pc-locked-note" style="margin-bottom:14px;">✓ Saved — you can keep editing it any time before you submit.</div>
 
-          <p style="font-size:12.5px; color:var(--gray-text); margin-bottom:8px;">Only one copy is submitted per student — fill this out and update it as you go between patient contacts (don't forget to save as you go). Remember: your preceptor during your ride-alongs signs your contacts on this sheet.</p>
+          <p style="font-size:12.5px; color:var(--gray-text); margin-bottom:8px;">Only one copy is submitted per student — fill this out and update it as you go between patient contacts (don't forget to save as you go). Remember: your preceptor during your clinical shifts signs your contacts on this sheet.</p>
 
           <div id="tr-fill-panel" style="display:none;">
             <p style="font-size:12.5px; color:var(--gray-text); margin-bottom:8px;">Write directly on the form below using your finger, mouse, or stylus.</p>
@@ -2343,7 +2343,7 @@
 </div>
 
 <div class="ra-main" id="rideAlongLocalPage" style="display:none;">
-  <a href="#" class="ai-link-btn" style="display:inline-block; margin-bottom:16px;" onclick="hideRideAlongLocalPage(); return false;">&larr; Back to Ride-Alongs</a>
+  <a href="#" class="ai-link-btn" style="display:inline-block; margin-bottom:16px;" onclick="hideRideAlongLocalPage(); return false;">&larr; Back to Clinicals</a>
 
   <div class="card">
     <div class="section-title">Required Downloads — Fill Out &amp; Sign, Then Upload Below</div>
@@ -2383,7 +2383,7 @@
       <input type="hidden" id="rl_email" name="email">
       <input type="hidden" id="rl_adminPassword" name="adminPassword">
 
-      <label class="required" for="rl_dates">Requested Ride-Along Date(s)</label>
+      <label class="required" for="rl_dates">Requested Clinical Shift Date(s)</label>
       <span class="opt-note">List as many dates as possible to allow for clinical site availability</span>
       <input type="text" id="rl_dates" name="requestedDates" required placeholder="e.g. 8/2, 8/9, 8/16">
 
@@ -2426,7 +2426,7 @@
       </div>
 
       <label for="rl_cprFile">Current CPR Card<span class="req-mark"> *</span>
-        <span class="opt-note">Your CPR certification is required before scheduling ride-alongs. This is in addition to your CPR upload requirement in your assignments, as these attachments go to your student records with our clinical site.</span>
+        <span class="opt-note">Your CPR certification is required before scheduling clinical shifts. This is in addition to your CPR upload requirement in your assignments, as these attachments go to your student records with our clinical site.</span>
       </label>
       <div class="file-field">
         <input type="file" id="rl_cprFile" name="cprFile" accept=".pdf,.jpg,.jpeg,.png" required>
@@ -2440,7 +2440,7 @@
       </div>
     </div>
 
-    <button type="submit" class="submit-btn" id="rideAlongLocalSubmitBtn">Submit Ride Along Request</button>
+    <button type="submit" class="submit-btn" id="rideAlongLocalSubmitBtn">Submit Clinical Request</button>
     <div class="status-msg" id="rideAlongLocalStatus"></div>
   </form>
 
@@ -2451,7 +2451,7 @@
 </div>
 
 <div class="ra-main" id="rideAlongOutOfStatePage" style="display:none;">
-  <a href="#" class="ai-link-btn" style="display:inline-block; margin-bottom:16px;" onclick="hideRideAlongOutOfStatePage(); return false;">&larr; Back to Ride-Alongs</a>
+  <a href="#" class="ai-link-btn" style="display:inline-block; margin-bottom:16px;" onclick="hideRideAlongOutOfStatePage(); return false;">&larr; Back to Clinicals</a>
 
   <form id="rideAlongOosForm">
     <div class="card">
@@ -2472,7 +2472,7 @@
       <span class="opt-note">Include the state for each as well</span>
       <input type="text" id="roos_travelCities" name="travelCities" placeholder='e.g. "San Antonio, TX; Round Rock, TX"'>
 
-      <label class="required" for="roos_dates">Requested Ride-Along Date(s)</label>
+      <label class="required" for="roos_dates">Requested Clinical Shift Date(s)</label>
       <span class="opt-note">List as many dates as possible to allow for clinical site availability</span>
       <input type="text" id="roos_dates" name="requestedDates" required placeholder="e.g. 8/2, 8/9, 8/16">
     </div>
@@ -2486,7 +2486,7 @@
       <div class="section-title">Upload Your Documents</div>
 
       <label for="roos_cprFile">Current CPR Card<span class="req-mark"> *</span>
-        <span class="opt-note">Your CPR certification is required before scheduling ride-alongs. This is in addition to your CPR upload requirement in your assignments, as these attachments go to your student records with our clinical site.</span>
+        <span class="opt-note">Your CPR certification is required before scheduling clinical shifts. This is in addition to your CPR upload requirement in your assignments, as these attachments go to your student records with our clinical site.</span>
       </label>
       <div class="file-field">
         <input type="file" id="roos_cprFile" name="cprFile" accept=".pdf,.jpg,.jpeg,.png" required>
@@ -2500,7 +2500,7 @@
       </div>
     </div>
 
-    <button type="submit" class="submit-btn" id="rideAlongOosSubmitBtn">Submit Ride Along Request</button>
+    <button type="submit" class="submit-btn" id="rideAlongOosSubmitBtn">Submit Clinical Request</button>
     <div class="status-msg" id="rideAlongOosStatus"></div>
   </form>
 
@@ -2515,7 +2515,7 @@
 
     <div id="agreementFormSection">
       <div class="notice notice-navy">
-        This form confirms your ride along plan and your acknowledgement of Elevate EMS ride along policies and requirements. It's due on the first day of class, along with your remaining First-Class Paperwork signatures.
+        This form confirms your clinical plan and your acknowledgement of Elevate EMS clinical policies and requirements. It's due on the first day of class, along with your remaining First-Class Paperwork signatures.
       </div>
 
       <form id="agreementForm">
@@ -2535,7 +2535,7 @@
           <div class="section-title">Uniform &amp; Shipping</div>
 
           <label for="a_shirt">Shirt Size<span class="req-mark"> *</span>
-            <span class="opt-note">This shirt is part of your student uniform and must be worn during ride-alongs and at Academy Week.</span>
+            <span class="opt-note">This shirt is part of your student uniform and must be worn during clinical shifts and at Academy Week.</span>
           </label>
           <select id="a_shirt" name="shirtSize" required>
             <option value="" disabled selected>Select size…</option>
@@ -2571,7 +2571,7 @@
         </div>
 
         <div class="card">
-          <div class="section-title">Ride Along Plan</div>
+          <div class="section-title">Clinical Plan</div>
           <label for="a_agency">Agency Name<span class="req-mark"> *</span>
             <span class="opt-note">Enter the agency name (add "pending" if not yet confirmed). If you need us to connect you with a medical transport company, write "Need help arranging" and your city — this helps us confirm there's a clinical site near you. Note: Please contact us immediately if your self-arranged plans fall through.</span>
           </label>
@@ -2579,19 +2579,19 @@
         </div>
 
         <div class="notice notice-orange">
-          <b>Ride Along Request Notice</b>
-          If you need help arranging a ride-along, fill out your request on the separate Ride Along Request tab — with as much notice as possible. We require at least one month's notice when scheduling ride-alongs; requests submitted with less notice may not be guaranteed a spot.
+          <b>Clinical Request Notice</b>
+          If you need help arranging a clinical shift, fill out your request on the separate Clinical Request tab — with as much notice as possible. We require at least one month's notice when scheduling clinical shifts; requests submitted with less notice may not be guaranteed a spot.
         </div>
 
         <div class="checklist">
-          <h3>Prior to Beginning Ride-Alongs</h3>
+          <h3>Prior to Beginning Clinical Shifts</h3>
           <ul>
             <li>Complete Modules 1–2 (including quizzes and exams)</li>
             <li>Review the following skills videos: Patient Assessment and Vital Signs</li>
             <li>Review the other skills videos in case opportunities arise to perform these skills</li>
-            <li>If scheduling ride-alongs through Elevate EMS - copy of CPR certification uploaded to assignments</li>
+            <li>If scheduling clinical shifts through Elevate EMS - copy of CPR certification uploaded to assignments</li>
             <li>Obtain 5 sets of vital signs and upload documentation in your assignments</li>
-            <li>Pass the Ride Along Readiness Quiz in <a href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">JB Learning</a></li>
+            <li>Pass the Clinical Readiness Quiz in <a href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">JB Learning</a></li>
             <li>Read the "Patient Contact Instructions" sheet before filling out your documents</li>
           </ul>
         </div>
@@ -2604,7 +2604,7 @@
             <ul style="list-style:none; padding-left:0; margin:0;">
               <li style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px;">
                 <input type="checkbox" data-agreement-checkbox id="agreement-item-1" style="width:19px; height:19px; margin-top:0; accent-color:var(--orange); cursor:pointer; flex-shrink:0;">
-                <label for="agreement-item-1" style="cursor:pointer; line-height:19px; display:inline-block; margin:0;">I understand Elevate EMS is not liable for any injury, illness, exposure, or damages during my ride alongs.</label>
+                <label for="agreement-item-1" style="cursor:pointer; line-height:19px; display:inline-block; margin:0;">I understand Elevate EMS is not liable for any injury, illness, exposure, or damages during my clinical shifts.</label>
               </li>
               <li style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px;">
                 <input type="checkbox" data-agreement-checkbox id="agreement-item-2" style="width:19px; height:19px; margin-top:0; accent-color:var(--orange); cursor:pointer; flex-shrink:0;">
@@ -2612,11 +2612,11 @@
               </li>
               <li style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px;">
                 <input type="checkbox" data-agreement-checkbox id="agreement-item-3" style="width:19px; height:19px; margin-top:0; accent-color:var(--orange); cursor:pointer; flex-shrink:0;">
-                <label for="agreement-item-3" style="cursor:pointer; line-height:19px; display:inline-block; margin:0;">I cannot begin ride alongs until the following criteria are met: Modules 1 &amp; 2 are complete, patient assessment and vital signs skills videos are viewed, Vital Signs Practice Assignment is completed, and the Ride Along Readiness Quiz is passed.</label>
+                <label for="agreement-item-3" style="cursor:pointer; line-height:19px; display:inline-block; margin:0;">I cannot begin clinical shifts until the following criteria are met: Modules 1 &amp; 2 are complete, patient assessment and vital signs skills videos are viewed, Vital Signs Practice Assignment is completed, and the Clinical Readiness Quiz is passed.</label>
               </li>
               <li style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px;">
                 <input type="checkbox" data-agreement-checkbox id="agreement-item-4" style="width:19px; height:19px; margin-top:0; accent-color:var(--orange); cursor:pointer; flex-shrink:0;">
-                <label for="agreement-item-4" style="cursor:pointer; line-height:19px; display:inline-block; margin:0;">If I need help arranging ride-alongs, I will submit a Ride Along Request when I am ready to begin scheduling, with at least one month's notice.</label>
+                <label for="agreement-item-4" style="cursor:pointer; line-height:19px; display:inline-block; margin:0;">If I need help arranging clinical shifts, I will submit a Clinical Request when I am ready to begin scheduling, with at least one month's notice.</label>
               </li>
               <li style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px;">
                 <input type="checkbox" data-agreement-checkbox id="agreement-item-5" style="width:19px; height:19px; margin-top:0; accent-color:var(--orange); cursor:pointer; flex-shrink:0;">
@@ -2640,7 +2640,7 @@
           </div>
         </div>
 
-        <button type="submit" class="submit-btn" id="agreementSubmitBtn">Submit Ride Along Agreement</button>
+        <button type="submit" class="submit-btn" id="agreementSubmitBtn">Submit Clinical Agreement</button>
         <div class="status-msg" id="agreementStatus"></div>
       </form>
     </div>
@@ -3170,7 +3170,7 @@ function showPage(id){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-// Collapses the Documentation page's "Complete Ride Along Agreement" card
+// Collapses the Documentation page's "Complete Clinical Agreement" card
 // into a compact "Signed — View PDF" summary — called right after a
 // successful submit, and also from loadAssignmentStatus() on page load if
 // the student already signed it in an earlier session. Only touches the
@@ -3185,7 +3185,7 @@ function showAgreementSignedSummary(pdfUrl){
   if(pdfUrl) document.getElementById('agreementSignedPdfLink').href = pdfUrl;
 }
 
-// Dedicated Ride Along Agreement page — reached from the summary card on
+// Dedicated Clinical Agreement page — reached from the summary card on
 // the Documentation page, same pattern as the Academy Week Attestation.
 function showRideAlongAgreementPage(){
   document.getElementById('ra-main').style.display = 'none';
@@ -3218,7 +3218,7 @@ function hideCprSignupPage(){
 }
 
 /* ---------------------------------------------------------
-   RIDE-ALONG REQUESTS — Local (Lifecare) & Out-of-State
+   CLINICAL REQUESTS — Local (Lifecare) & Out-of-State
    --------------------------------------------------------- */
 function showRideAlongLocalPage(){
   document.getElementById('ra-main').style.display = 'none';
@@ -3554,7 +3554,7 @@ document.getElementById('agreementForm').addEventListener('submit', async functi
     clearSig();
     showAgreementSignedSummary(data.pdfUrl);
 
-    // Also flip the "Ride Along Agreement" card on the Assignments tab to
+    // Also flip the "Clinical Agreement" card on the Assignments tab to
     // Completed right now — it otherwise only picks this up on next login/
     // page refresh via loadAssignmentStatus().
     const raAssignmentCard = document.querySelector('.assignment-item[data-assignment="Ride Along Agreement"]');
@@ -3563,7 +3563,7 @@ document.getElementById('agreementForm').addEventListener('submit', async functi
     console.error(err);
     setStatus(status, false, "Something went wrong submitting this form. Please try again or email us directly.");
   }finally{
-    btn.disabled = false; btn.textContent = "Submit Ride Along Agreement";
+    btn.disabled = false; btn.textContent = "Submit Clinical Agreement";
   }
 });
 
@@ -3624,7 +3624,7 @@ document.getElementById('rideAlongLocalForm').addEventListener('submit', async f
     console.error(err);
     setStatus(status, false, "Something went wrong submitting this form. Please try again or email us directly.");
   }finally{
-    btn.disabled = false; btn.textContent = "Submit Ride Along Request";
+    btn.disabled = false; btn.textContent = "Submit Clinical Request";
   }
 });
 
@@ -3672,7 +3672,7 @@ document.getElementById('rideAlongOosForm').addEventListener('submit', async fun
     console.error(err);
     setStatus(status, false, "Something went wrong submitting this form. Please try again or email us directly.");
   }finally{
-    btn.disabled = false; btn.textContent = "Submit Ride Along Request";
+    btn.disabled = false; btn.textContent = "Submit Clinical Request";
   }
 });
 
@@ -4355,7 +4355,7 @@ async function pcConfirmSubmit(){
     pcUpdateDashboardView();
     setStatus(status, true, "Submitted! Staff has been notified.");
 
-    // Also flip the "Ride Along Paperwork & Patient Contacts" card on the
+    // Also flip the "Clinical Paperwork & Patient Contacts" card on the
     // Assignments tab to Completed right now — it otherwise only picks this
     // up on next login/page refresh via loadAssignmentStatus().
     const pcAssignmentCard = document.querySelector('.assignment-item[data-assignment="Ride Along Paperwork & Patient Contacts"]');
@@ -4519,7 +4519,7 @@ function forceReturnToLogin(){
 // Checks this student's access level for the cohort they just logged into
 // — 'full', 'resources' (Former cohort — Course Content only), or 'denied'
 // (email not on the roster, or Paused/Blocked). This is purely a UI
-// convenience check; every actual action (assignment upload, ride-along
+// convenience check; every actual action (assignment upload, clinical shift
 // submission, etc.) is independently gated server-side regardless of what
 // this returns, so a network hiccup here can't be used to bypass anything
 // — it just means the nav might briefly show tabs that then reject any
@@ -4664,7 +4664,7 @@ async function enterAppShell(){
 
   restoreFullNav();
 
-  // Feed the same login into the Ride Along tab's forms so nothing needs
+  // Feed the same login into the Clinicals tab's forms so nothing needs
   // to be retyped there, and auto-load their Patient Contacts dashboard.
   connectRideAlongLogin();
 
@@ -4865,8 +4865,8 @@ document.addEventListener('click', function(e){
 
 
 /* =========================================================
-   RIDE ALONG INTEGRATION — feeds the site-wide login into the
-   Ride Along tab's forms and auto-logs into Patient Contacts,
+   CLINICALS INTEGRATION — feeds the site-wide login into the
+   Clinicals tab's forms and auto-logs into Patient Contacts,
    so nothing needs to be retyped there.
    ========================================================= */
 function connectRideAlongLogin(){
@@ -5092,7 +5092,7 @@ const ASSIGNMENT_INFO = {
     title: "Vital Signs Practice Assignment",
     body: `
       <p>This assignment is intended to provide hands-on practice obtaining and documenting basic vital signs prior to beginning any patient contacts. Students will complete and submit five documented sets of vital signs using the attached form.</p>
-      <p>This can be completed during your first ride-along if you do not have a BP cuff and stethoscope to use at home. If it's completed during your first ride-along, it must be done before any patient contacts are obtained.</p>
+      <p>This can be completed during your first clinical shift if you do not have a BP cuff and stethoscope to use at home. If it's completed during your first clinical shift, it must be done before any patient contacts are obtained.</p>
     `
   },
   addToHomeScreen: {
@@ -5180,7 +5180,7 @@ function closeInfoModal(){
   document.getElementById('ai-info-modal').style.display = 'none';
 }
 
-// Ride Along Readiness confirmation popup — resolves true on "Yes",
+// Clinical Readiness confirmation popup — resolves true on "Yes",
 // false on "Go Back".
 let rideAlongReadinessConfirmResolve_ = null;
 function confirmRideAlongReadiness_(){
@@ -5241,7 +5241,7 @@ function setAssignmentCollapsed_(itemEl, collapsed){
   }
 }
 // REVIEW SESSION: ASSESSMENT — only for cohorts that require it (getAssignmentStatus says reviewAssess: their roster
-// has the column). Turns on the card and the extra line in the Ride Along Readiness attestation + sign-up text.
+// has the column). Turns on the card and the extra line in the Clinical Readiness attestation + sign-up text.
 function setReviewAssessReq_(on){
   const card = document.getElementById('reviewAssessCard');
   if(card) card.style.display = on ? '' : 'none';
@@ -5286,8 +5286,8 @@ function renderPwReview_(rv){
   }
 }
 
-// SCHEDULE RIDE ALONGS (v2). Self-schedule = agency name + checkbox, one submission (type "rideAlongsScheduled");
-// a Ride Along Request completes it too. info: { how: 'Requested'|'Self Scheduled', agency, date ('Jan 20') }.
+// SCHEDULE CLINICALS (v2). Self-schedule = agency name + checkbox, one submission (type "rideAlongsScheduled");
+// a Clinical Request completes it too. info: { how: 'Requested'|'Self Scheduled', agency, date ('Jan 20') }.
 function markRideAlongsScheduled_(info){
   const card = document.getElementById('raScheduleCard');
   if(!card) return;
@@ -5297,7 +5297,7 @@ function markRideAlongsScheduled_(info){
   const done = document.getElementById('raScheduleDone');
   done.innerHTML = info.how === 'Self Scheduled'
     ? '✓ Self-scheduled' + (info.agency ? ' with <b>' + escapeHtml_(info.agency) + '</b>' : '') + ' on ' + escapeHtml_(when) + '.'
-    : '✓ Ride Along Request submitted on ' + escapeHtml_(when) + '. We\u2019ll reach out by email with your clinical site.';
+    : '✓ Clinical Request submitted on ' + escapeHtml_(when) + '. We\u2019ll reach out by email with your clinical site.';
   done.style.display = '';
   document.getElementById('raScheduleForm').style.display = 'none';
 }
@@ -5315,7 +5315,7 @@ async function submitSelfScheduled_(){
   const agency = document.getElementById('raAgency').value.trim();
   const ck = document.getElementById('raSelfCheck'), msg = document.getElementById('raSelfMsg'), btn = document.getElementById('raSelfSubmit');
   if(!agency){ setStatus(msg, false, "Please enter the agency or clinical site you're riding with."); return; }
-  if(!ck.checked){ setStatus(msg, false, "Please tick the box to confirm your ride-alongs are scheduled."); return; }
+  if(!ck.checked){ setStatus(msg, false, "Please tick the box to confirm your clinical shifts are scheduled."); return; }
   btn.disabled = true; btn.textContent = 'Submitting…';
   try{
     const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({
@@ -5475,7 +5475,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
     });
   }
 
-  if(type === 'ra-schedule') return; // its own Submit (submitSelfScheduled_); a Ride Along Request completes it too
+  if(type === 'ra-schedule') return; // its own Submit (submitSelfScheduled_); a Clinical Request completes it too
   if(type === 'review-assess') return; // nothing for them to submit: marked by their instructor
   if(type === 'roster') return; // signed on the Admin site's signing page — see loadRosterInfo_
 
@@ -5655,7 +5655,7 @@ async function loadAssignmentStatus(){
       }
     });
 
-    // Ride Along Agreement isn't an .assignment-item card — it's the form
+    // Clinical Agreement isn't an .assignment-item card — it's the form
     // at the top of the Documentation page — but it's logged the same way,
     // so a prior signature collapses it to the summary view here too. Reset
     // first for the same stale-state reason as the cards above.

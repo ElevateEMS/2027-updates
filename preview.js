@@ -62,7 +62,7 @@
       tuitionFinalPayment: long(day(30)),
       backgroundCheck: 'Due by ' + long(day(15)) + ' (1 month before Academy Week)',
       academyWeekReadiness: 'Due by 8:00 AM on ' + long(day(44)),
-      cprCard: 'Due before you begin ride-alongs (if scheduling through ElevateEMS) or by 8:00 AM on ' + long(day(44))
+      cprCard: 'Due before you begin clinical shifts (if scheduling through ElevateEMS) or by 8:00 AM on ' + long(day(44))
     } }),
     getCprSignupInfo: () => ({ info: cprInfo() }),
     getResourcesInfo: () => ({ info: { meetLink: 'https://meet.google.com/', jblCourseCode: 'SAMPLE-1234',
@@ -76,7 +76,7 @@
   // Paperwork review (Patient Contacts card): picked in the yellow bar (preview only).
   const PW_SAMPLES = { approved: { status: 'approved', note: '' },
     revisions: { status: 'revisions', note: 'Contact #3 is missing the preceptor signature. Please add it and resubmit.' },
-    rejected: { status: 'rejected', note: 'These contacts were not from a ride-along shift.' } };
+    rejected: { status: 'rejected', note: 'These contacts were not from a clinical shift.' } };
   // Orientation Roster card: which state to show is picked in the yellow bar (preview only).
   const ROSTER_STATES = [['locked', 'Opens later'], ['open', 'Sign now'], ['overdue', 'Overdue'], ['signed', 'Signed'], ['absent', 'Marked absent']];
   function rosterInfo() {
