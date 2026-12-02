@@ -1342,6 +1342,7 @@
       <ul>
         <li>All coursework through Module 2</li>
         <li>Reviewed patient assessment and vital signs skills videos</li>
+        <li class="review-assess-line" style="display:none;">Attended a review session and demonstrated a patient assessment</li>
         <li>Obtained CPR certification (if scheduling ride-alongs through Elevate EMS)</li>
         <li>Completed and uploaded the Vital Signs Practice Assignment, <b>or</b> will complete it during your first scheduled ride-along <b>before</b> counting any patient contacts</li>
         <li>Passed the Ride Along Readiness Quiz in JB Learning</li>
@@ -1655,15 +1656,15 @@
        submitReviewSessionQuestion below. -->
   <div style="max-width:1040px; margin:20px auto 0; padding:0 24px; display:flex; flex-direction:column; gap:16px;">
 
-    <div style="background:var(--white); border-radius:14px; box-shadow:var(--shadow); border:1px solid var(--line); padding:20px 22px;">
+    <div id="reviewSignupBox" style="background:var(--white); border-radius:14px; box-shadow:var(--shadow); border:1px solid var(--line); padding:20px 22px;">
       <div style="font-weight:800; font-size:15px; color:var(--navy); margin-bottom:10px;">📚 Review Session Sign-Up</div>
 
       <div class="ai-desc" style="font-size:13px; margin-bottom:16px; line-height:1.5;">
-        Please complete this at least 24 hours in advance if you plan to attend the optional Saturday Review Session via Google Meet.
+        Please complete this at least 24 hours in advance if you plan to attend a review session via Google Meet.
         <br><br>
-        Signing up helps us know whether to hold the session that week. If no students are signed up by Friday morning, the session will be canceled. We review responses each week to determine whether the session will be held.
+        Signing up helps us know whether to hold the session that week. If no students are signed up by the morning before, the session will be canceled. We review responses each week to determine whether the session will be held.
         <br><br>
-        These sessions are optional and meant to support you as you move through the course at your own pace.
+        <span class="review-assess-line" style="display:none;"><b>Before your first ride-along, you must attend at least one review session and demonstrate a patient assessment.</b> Beyond that, sessions</span><span class="review-assess-off">These sessions</span> are optional and meant to support you as you move through the course at your own pace.
         <br><br>
         <strong>Note:</strong> If you sign up for a review session and later become unavailable, you must update your response or notify an instructor as soon as possible. Instructors will wait up to 15 minutes for scheduled attendees before canceling the session. Students who sign up for a session and fail to attend without updating their response or notifying an instructor will be required to register for review sessions on a week-to-week basis moving forward.
       </div>
@@ -1842,6 +1843,20 @@
     Before you can begin patient contacts, you must also pass the Ride Along Readiness Quiz in <a href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">JB Learning</a>.
   </div>
 
+  <!-- Review Session: Assessment (cohorts that require it: the server says so, reviewAssess). Attend a review session
+       and demonstrate a patient assessment before the first ride-along. Bella/Nick mark it in the Admin app (roster AE);
+       status item "Review Session Assessment". Shows their next signed-up date (from the Review Session Sign-Up). -->
+  <div class="assignment-item" data-assignment="Review Session Assessment" data-type="review-assess" id="reviewAssessCard" style="display:none;">
+    <div class="ai-head">
+      <div class="ai-title">Review Session: Assessment</div>
+      <span class="ai-status pending" data-status-label>Not Completed</span>
+    </div>
+    <div class="ai-due">Required before your first ride-along.</div>
+    <div class="ai-desc">Attend a review session (Google Meet) and demonstrate a patient assessment. This is marked completed by your instructor after the session.</div>
+    <div class="ai-roster-note" id="reviewAssessNext" style="display:none; margin:0 0 10px;"></div>
+    <button type="button" class="ai-btn" onclick="goToReviewSignup_()">Sign Up for a Session</button>
+  </div>
+
   <div class="assignment-item" data-assignment="Ride Along Readiness" data-type="attest">
     <div class="ai-head">
       <div class="ai-title">Ride Along Readiness Attestation</div>
@@ -1856,6 +1871,7 @@
         <ul style="margin:8px 0 0 18px; padding:0; font-weight:400;">
           <li>All coursework through Module 2</li>
           <li>Reviewed patient assessment and vital signs skills videos</li>
+          <li class="review-assess-line" style="display:none;">Attended a review session and demonstrated a patient assessment</li>
           <li>Obtained CPR certification (if scheduling ride-alongs through Elevate EMS)</li>
           <li>Completed and uploaded the Vital Signs Practice Assignment, <b>or</b> will complete it during my first scheduled ride-along <b>before</b> counting any patient contacts</li>
           <li>Passed the Ride Along Readiness Quiz in JB Learning</li>
@@ -5181,7 +5197,7 @@ function closeRideAlongReadinessConfirm_(confirmed){
 
 function markAssignmentDone(itemEl, type, link){
   const label = itemEl.querySelector('[data-status-label]');
-  label.textContent = type === 'roster' ? 'Signed' : (type === 'attest' || type === 'link' || type === 'ra-schedule') ? 'Completed' : 'Submitted';
+  label.textContent = type === 'roster' ? 'Signed' : (type === 'attest' || type === 'link' || type === 'ra-schedule' || type === 'review-assess') ? 'Completed' : 'Submitted';
   label.classList.remove('pending');
   label.classList.add('done');
   itemEl.classList.add('ai-done'); // makes the card collapsible — see setAssignmentCollapsed_
@@ -5224,6 +5240,29 @@ function setAssignmentCollapsed_(itemEl, collapsed){
     head.removeAttribute('aria-expanded');
   }
 }
+// REVIEW SESSION: ASSESSMENT — only for cohorts that require it (getAssignmentStatus says reviewAssess: their roster
+// has the column). Turns on the card and the extra line in the Ride Along Readiness attestation + sign-up text.
+function setReviewAssessReq_(on){
+  const card = document.getElementById('reviewAssessCard');
+  if(card) card.style.display = on ? '' : 'none';
+  document.querySelectorAll('.review-assess-line').forEach(el => { el.style.display = on ? '' : 'none'; });
+  document.querySelectorAll('.review-assess-off').forEach(el => { el.style.display = on ? 'none' : ''; });
+}
+// "You're signed up for 1/16/2027" (their next upcoming date), from the Review Session Sign-Up.
+function showReviewAssessNext_(dates){
+  const el = document.getElementById('reviewAssessNext');
+  if(!el) return;
+  const toTime = d => { const m = String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); return m ? new Date(Number(m[3].length === 2 ? '20' + m[3] : m[3]), m[1] - 1, m[2]).getTime() : NaN; };
+  const next = dates.filter(d => !isNaN(toTime(d))).sort((a, b) => toTime(a) - toTime(b))[0];
+  el.innerHTML = next ? 'You\u2019re signed up for <b>' + escapeHtml_(next) + '</b>.' : '';
+  el.style.display = next ? '' : 'none';
+}
+function goToReviewSignup_(){
+  showAppTab('links');
+  const box = document.getElementById('reviewSignupBox');
+  if(box) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+}
+
 // PAPERWORK REVIEW (set by Bella/Nick in the Admin app after they submit their contact sheets + Clinical Training
 // Record): shown on the Patient Contacts card. pwReview: { status: 'approved'|'revisions'|'rejected', note } or null.
 // Needs revisions / rejected keeps the card open and flags its badge so they can't miss it.
@@ -5437,6 +5476,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
   }
 
   if(type === 'ra-schedule') return; // its own Submit (submitSelfScheduled_); a Ride Along Request completes it too
+  if(type === 'review-assess') return; // nothing for them to submit: marked by their instructor
   if(type === 'roster') return; // signed on the Admin site's signing page — see loadRosterInfo_
 
   if(type === 'link'){
@@ -5620,6 +5660,7 @@ async function loadAssignmentStatus(){
     // so a prior signature collapses it to the summary view here too. Reset
     // first for the same stale-state reason as the cards above.
     renderPwReview_(data.pwReview);
+    setReviewAssessReq_(!!data.reviewAssess);
 
     document.getElementById('agreementLinkCard').style.display = '';
     document.getElementById('agreementSignedSummary').style.display = 'none';
@@ -6114,6 +6155,7 @@ async function loadReviewSessionInfo(){
     }else{
       emptyMsg.style.display = 'none';
       const selected = new Set(info.selectedDates || []);
+      showReviewAssessNext_([...selected].filter(d => availableDates.includes(d)));
       grid.innerHTML = availableDates.map(d => `
         <button type="button" class="review-date-btn${selected.has(d) ? ' selected' : ''}" data-date="${d}" onclick="toggleReviewSessionDate(this)">${d}</button>
       `).join('');

@@ -54,7 +54,7 @@
   const SCRIPT_URL = () => (typeof APPS_SCRIPT_URL === 'string' ? APPS_SCRIPT_URL : '');
 
   const sample = {
-    getAssignmentStatus: () => ({ items: state.items, pwReview: PW_SAMPLES[state.pwReview || ''] || null }),
+    getAssignmentStatus: () => ({ items: Object.assign({}, state.items, state.reviewDone ? { 'Review Session Assessment': { link: '' } } : {}), pwReview: PW_SAMPLES[state.pwReview || ''] || null, reviewAssess: true }),
     getAssignmentDeadlines: () => ({ deadlines: {
       firstClassPaperwork: 'Due by the first day of class',
       orientationRoster: 'Due by the first day of class',
@@ -158,6 +158,7 @@
     bar.innerHTML = '<b>PREVIEW SITE</b> · real logins, sample data · not the real Student Portal · '
       + '<button type="button" id="preview-reset">Reset sample data</button>'
       + ' · Roster card: <select id="preview-roster"></select>'
+      + ' · Review session: <select id="preview-rv"><option value="">Not completed</option><option value="1">Completed</option></select>'
       + ' · Paperwork review: <select id="preview-pw"><option value="">None</option><option value="approved">Approved</option><option value="revisions">Needs revisions</option><option value="rejected">Rejected</option></select>';
     bar.style.cssText = 'background:#fff4d6;color:#5c4300;border-bottom:1px solid #ecd9a6;padding:7px 16px;text-align:center;'
       + 'font:500 13.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;position:relative;z-index:9999;';
@@ -180,6 +181,10 @@
     pw.value = state.pwReview || '';
     pw.style.cssText = sel.style.cssText;
     pw.onchange = () => { state.pwReview = pw.value; save(state); if (typeof loadAssignmentStatus === 'function') loadAssignmentStatus(); };
+    const rv = bar.querySelector('#preview-rv');
+    rv.value = state.reviewDone ? '1' : '';
+    rv.style.cssText = sel.style.cssText;
+    rv.onchange = () => { state.reviewDone = !!rv.value; save(state); if (typeof loadAssignmentStatus === 'function') loadAssignmentStatus(); };
     const btn = bar.querySelector('#preview-reset');
     btn.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;';
     btn.onclick = () => { if (confirm('Clear the sample submissions and start fresh?')) { localStorage.removeItem(STORE_KEY); location.reload(); } };
