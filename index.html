@@ -1125,30 +1125,6 @@
   }
   .ai-info-btn:hover{background:var(--navy); color:#fff;}
 
-  /* Instructions folds (replace the old ⓘ pop-ups): a labeled button that opens the instructions in place, closed by
-     default. "Important Note" (orange) is the chapter version, shown at the top of an opened chapter. */
-  .ai-instr{margin:8px 0 10px;}
-  .ai-instr-btn{
-    display:inline-flex; align-items:center; gap:6px;
-    border:1.5px solid var(--navy); border-radius:999px; background:var(--white); color:var(--navy);
-    font-family:inherit; font-size:13px; font-weight:700; padding:5px 12px; cursor:pointer; line-height:1.2;
-  }
-  .ai-instr-btn:hover{background:var(--navy); color:#fff;}
-  .ai-instr-caret{font-size:11px;}
-  .ai-instr-body{margin-top:10px; padding:12px 14px; background:var(--cream-deep); border-left:3px solid var(--navy); border-radius:8px; font-size:14px; line-height:1.5; color:var(--navy);}
-  .ai-instr-body p{margin:0 0 8px;} .ai-instr-body p:last-child{margin-bottom:0;}
-  .ai-instr-body ul{margin:4px 0 8px; padding-left:20px;} .ai-instr-body li{margin:2px 0;}
-  .ai-instr-body a{color:var(--navy); text-decoration:underline;}
-  .ai-instr.note .ai-instr-btn{border-color:var(--orange); color:#a3520f;}
-  .ai-instr.note .ai-instr-btn:hover{background:var(--orange); color:#fff;}
-  .ai-instr.note .ai-instr-body{border-left-color:var(--orange);}
-  .assignment-item.ai-collapsed .ai-instr{display:none;}
-  .chapter-body > .ai-instr-slot:first-child .ai-instr{margin-top:0;}
-  .quick-card .ai-instr{margin:0;}
-  .quick-card.has-fold{flex-direction:column; align-items:stretch; gap:10px;}
-  .quick-card.has-fold:hover{transform:none;}
-  .qc-link{display:flex; align-items:center; gap:14px; text-decoration:none; color:inherit; min-width:0;}
-
   .ai-file-list{display:flex; flex-direction:column; gap:4px; margin-bottom:10px;}
   .ai-file-list .ai-file-row{
     display:flex; align-items:center; justify-content:space-between;
@@ -1494,16 +1470,14 @@
   <section id="tab-links" class="app-tab">
 <main>
   <div class="quick-access">
-    <div class="quick-card has-fold">
-      <a class="qc-link" href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener">
-        <div class="quick-icon">📘</div>
-        <div class="quick-text">
-          <div class="qt-title">JB Learning Login</div>
-          <div class="qt-sub">Digital textbook, quizzes/exams, and course grade</div>
-        </div>
-      </a>
-      <div class="ai-instr-slot" data-info="jblCourseCode" data-label="Course code &amp; instructions"></div>
-    </div>
+    <a class="quick-card" href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="position:relative;">
+      <button type="button" class="ai-info-btn" style="position:absolute; top:16px; right:18px;" onclick="event.preventDefault(); event.stopPropagation(); showInfoModal('jblCourseCode');" aria-label="How to register your course code">ⓘ</button>
+      <div class="quick-icon">📘</div>
+      <div class="quick-text">
+        <div class="qt-title">JB Learning Login</div>
+        <div class="qt-sub">Digital textbook, quizzes/exams, and course grade</div>
+      </div>
+    </a>
 
     <div class="quick-card" id="resScheduleLoading" style="cursor:default;">
       <div class="quick-icon">🗓️</div>
@@ -1559,19 +1533,17 @@
       </div>
     </div>
 
-    <div class="quick-card has-fold">
-      <a class="qc-link" href="https://tally.so/r/RGZ8A9" target="_blank" rel="noopener">
-        <div class="quick-icon">💳</div>
-        <div class="quick-text">
-          <div class="qt-title" style="white-space:nowrap;">Tuition Payment Portal</div>
-          <div class="qt-sub">Make a tuition payment</div>
-          <div class="qt-sub" id="tuitionDueSub" style="display:none; align-items:center; gap:6px; font-weight:700; color:var(--navy);">
-            <span id="tuitionDueText"></span>
-          </div>
+    <a class="quick-card" href="https://tally.so/r/RGZ8A9" target="_blank" rel="noopener">
+      <div class="quick-icon">💳</div>
+      <div class="quick-text">
+        <div class="qt-title" style="white-space:nowrap;">Tuition Payment Portal</div>
+        <div class="qt-sub">Make a tuition payment</div>
+        <div class="qt-sub" id="tuitionDueSub" style="display:none; align-items:center; gap:6px; font-weight:700; color:var(--navy);">
+          <span id="tuitionDueText"></span>
+          <button type="button" class="ai-info-btn" onclick="event.preventDefault(); event.stopPropagation(); showInfoModal('tuitionLatePolicy');" aria-label="Late Payment Policy">ⓘ</button>
         </div>
-      </a>
-      <div class="ai-instr-slot" id="tuitionPolicySlot" data-info="tuitionLatePolicy" data-label="Late payment policy" style="display:none;"></div>
-    </div>
+      </div>
+    </a>
 
     <div class="quick-card" id="resMeetLoading" style="cursor:default; background:#FBEADD;">
       <div class="quick-icon">📹</div>
@@ -1681,11 +1653,11 @@
   <div class="assignment-item" data-assignment="First Class Paperwork Signatures" data-type="upload-fcp" id="fcpCard">
     <div class="ai-head">
       <div class="ai-title">First Class Paperwork Signatures
+        <button type="button" class="ai-info-btn" onclick="showInfoModal('fcp')" aria-label="Instructions">ⓘ</button>
       </div>
       <span class="ai-status pending" data-status-label>Not Submitted</span>
     </div>
     <div class="ai-due" id="fcpDue"></div>
-    <div class="ai-instr-slot" data-info="fcp"></div>
     <div class="ai-required-note"><span class="ai-fcp-required">*</span> Required for all students</div>
 
     <div class="ai-fcp-slot">
@@ -1730,11 +1702,11 @@
   <div class="assignment-item" data-assignment="Orientation Roster" data-type="attest">
     <div class="ai-head">
       <div class="ai-title">Orientation Roster
+        <button type="button" class="ai-info-btn" onclick="showInfoModal('orientation')" aria-label="Instructions">ⓘ</button>
       </div>
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
     <div class="ai-due" id="orientationDue"></div>
-    <div class="ai-instr-slot" data-info="orientation"></div>
     <div class="ai-desc">Confirm you've signed the roster sent to your email verifying your attendance at orientation.</div>
     <div class="ai-checkbox-row">
       <input type="checkbox" id="attest-orientation" data-attest-checkbox>
@@ -1746,11 +1718,11 @@
   <div class="assignment-item" data-assignment="Fingerprinting" data-type="upload">
     <div class="ai-head">
       <div class="ai-title">Background Check (FieldPrint)
+        <button type="button" class="ai-info-btn" onclick="showInfoModal('fingerprint')" aria-label="Instructions">ⓘ</button>
       </div>
       <span class="ai-status pending" data-status-label>Not Submitted</span>
     </div>
     <div class="ai-due" id="fingerprintDue"></div>
-    <div class="ai-instr-slot" data-info="fingerprint"></div>
     <div class="ai-desc">Upload a screenshot of your scheduled FieldPrint appointment — this is your proof it was booked by the deadline, so a delay in results won't affect your class standing.</div>
     <div class="ai-file-field"><input type="file" accept=".pdf,.jpg,.jpeg,.png" data-file-input></div>
     <button class="ai-btn" data-submit-btn>Submit</button>
@@ -1787,11 +1759,11 @@
   <div class="assignment-item" data-assignment="Vital Signs Practice" data-type="upload">
     <div class="ai-head">
       <div class="ai-title">Vital Signs Practice Assignment
+        <button type="button" class="ai-info-btn" onclick="showInfoModal('vitalSigns')" aria-label="Instructions">ⓘ</button>
       </div>
       <span class="ai-status pending" data-status-label>Not Submitted</span>
     </div>
     <div class="ai-due">Due before patient contacts can begin (date depends on your ride-along schedule).</div>
-    <div class="ai-instr-slot" data-info="vitalSigns"></div>
     <div class="ai-desc">Download the practice sheet, complete it, then upload your completed copy below.</div>
     <button type="button" class="ai-btn" style="margin-bottom:12px; background:var(--navy);" id="vitalsTemplateBtn" onclick="triggerFileDownload_('forms/Vital_Signs_Practice_Template.pdf', 'Vital signs practice assignment.pdf')">Download Template</button>
     <div class="ai-file-field"><input type="file" accept=".pdf,.jpg,.jpeg,.png" data-file-input></div>
@@ -1871,11 +1843,11 @@
   <div class="assignment-item" data-assignment="Test Prep Practice Quiz" data-type="attest">
     <div class="ai-head">
       <div class="ai-title">Test Prep Practice Quiz
+        <button type="button" class="ai-info-btn" onclick="showInfoModal('testPrep')" aria-label="Instructions">ⓘ</button>
       </div>
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
     <div class="ai-due" id="testPrepDue"></div>
-    <div class="ai-instr-slot" data-info="testPrep"></div>
     <div class="ai-desc">Complete a 50-question Test Prep practice quiz in JB Learning to prepare for the Final Exam.</div>
     <div class="ai-checkbox-row">
       <input type="checkbox" id="attest-testprep" data-attest-checkbox>
@@ -2751,7 +2723,7 @@ const materials = {
   39: { ppt: "https://drive.google.com/file/d/101PZNmF2olescFtxef5h8pqnEvQKN9vY/view?usp=drivesdk", guide: "https://docs.google.com/document/d/19TLtnPGngbe2V0scItKS3gjKeLLrQxSM3JjJLQzv8iQ/edit?usp=drivesdk" },
 };
 
-// Chapters that open with an "Important Note" fold (top of the chapter body), showing the
+// Chapters whose title gets an ⓘ button next to it, linking to an
 // ASSIGNMENT_INFO entry of the same key — extra context that doesn't fit
 // as a plain chapter-note (see ch.note below), e.g. background on why a
 // lecture is structured the way it is, or a certification requirement.
@@ -2908,7 +2880,7 @@ function buildChapterCard(ch){
   head.className = 'chapter-head';
   head.innerHTML = `
     <div class="chapter-num">${ch.n}</div>
-    <div class="chapter-name">${ch.name}</div>
+    <div class="chapter-name">${ch.name}${infoKey ? ` <button type="button" class="ai-info-btn" onclick="event.stopPropagation(); showInfoModal('${infoKey}');" aria-label="About this lecture">ⓘ</button>` : ''}</div>
     <div class="caret">▾</div>
   `;
   head.addEventListener('click', () => card.classList.toggle('open'));
@@ -3021,8 +2993,7 @@ function buildChapterCard(ch){
     }
   }
 
-  body.innerHTML = (infoKey ? `<div class="ai-instr-slot" data-info="${infoKey}" data-label="Important Note" data-icon="⚠️" data-note="1"></div>` : '')
-    + resourceHtml
+  body.innerHTML = resourceHtml
     + (inlineVideoChapter ? '<div class="inline-video-wrap" style="display:none;"></div>' : '')
     + (hasExtraPdf ? '<div class="inline-extra-wrap" style="display:none;"></div>' : '')
     + (ch.note ? `<div class="chapter-note">⚠️ ${ch.note}</div>` : '')
@@ -5054,44 +5025,6 @@ const ASSIGNMENT_INFO = {
 };
 
 let jblCourseCodeValue = '';
-
-/* ---------------------------------------------------------
-   INSTRUCTIONS FOLDS — replace the old ⓘ pop-ups. A labeled button that
-   opens the same ASSIGNMENT_INFO text right in place (closed by default).
-   Static ones are <div class="ai-instr-slot" data-info="key"> in the
-   markup (chapters add theirs in buildChapterCard, which runs before
-   ASSIGNMENT_INFO exists), all filled in once the page has loaded.
-   --------------------------------------------------------- */
-function instrFold(key, opts){
-  const info = ASSIGNMENT_INFO[key];
-  if(!info) return '';
-  opts = opts || {};
-  const label = opts.label || 'Instructions', icon = opts.icon || '📋';
-  const code = key === 'jblCourseCode' ? '<p class="jbl-code-line"' + (jblCourseCodeValue ? '' : ' hidden') + '><b>Course Code: <span class="jbl-code-fill">' + escapeHtml_(jblCourseCodeValue) + '</span></b></p>' : '';
-  return '<div class="ai-instr' + (opts.note ? ' note' : '') + '">'
-    + '<button type="button" class="ai-instr-btn" aria-expanded="false" onclick="toggleInstr_(this, event)">' + icon + ' ' + label + ' <span class="ai-instr-caret">▸</span></button>'
-    + '<div class="ai-instr-body" hidden>' + info.body + code + '</div></div>';
-}
-function toggleInstr_(btn, e){
-  if(e){ e.preventDefault(); e.stopPropagation(); }
-  const body = btn.nextElementSibling;
-  const open = body.hidden;
-  body.hidden = !open;
-  btn.setAttribute('aria-expanded', String(open));
-  btn.querySelector('.ai-instr-caret').textContent = open ? '▾' : '▸';
-}
-function escapeHtml_(t){ return String(t || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function fillJblCode_(){
-  document.querySelectorAll('.jbl-code-line').forEach(p => {
-    p.hidden = !jblCourseCodeValue;
-    const f = p.querySelector('.jbl-code-fill'); if(f) f.textContent = jblCourseCodeValue;
-  });
-}
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.ai-instr-slot').forEach(slot => {
-    slot.innerHTML = instrFold(slot.dataset.info, { label: slot.dataset.label, icon: slot.dataset.icon, note: !!slot.dataset.note });
-  });
-});
 function showInfoModal(key){
   const info = ASSIGNMENT_INFO[key];
   if(!info) return;
@@ -5554,10 +5487,8 @@ async function loadAssignmentDeadlines(){
       if(d.tuitionFinalPayment){
         tuitionDueText.textContent = 'Final Payments Due: ' + d.tuitionFinalPayment + ' at 11:59 PM';
         tuitionDueSub.style.display = 'flex';
-        const tpf = document.getElementById('tuitionPolicySlot'); if(tpf) tpf.style.display = '';
       }else{
         tuitionDueSub.style.display = 'none';
-        const tpf = document.getElementById('tuitionPolicySlot'); if(tpf) tpf.style.display = 'none';
       }
     }
   }catch(err){
@@ -5618,7 +5549,6 @@ async function loadResourcesPageInfo(){
     }
 
     jblCourseCodeValue = info.jblCourseCode || '';
-    fillJblCode_();
 
     // Announcement banner — Code.gs only ever returns non-empty text for
     // cohorts with Status = Active, so Former-cohort students never see
