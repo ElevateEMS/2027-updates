@@ -87,6 +87,7 @@
     return { cprDayDate: long(CPR_DAY), academyWeekStartDate: long(AW), earlySelectable: true, academySelectable: true,
       currentChoice: state.cpr, canEdit: true };
   }
+  const shortDay = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const done = (name, extra) => { state.items[name] = Object.assign({ link: '#' }, extra || {}); save(state); };
 
   function post(body) {
@@ -103,7 +104,9 @@
       case 'finalizeContacts': done('Ride Along Paperwork & Patient Contacts'); return {};
       case 'reviewSessionDatesUpdate': state.review.selectedDates = p.selectedDates || p.dates || []; save(state); return {};
       case 'reviewSessionQuestionSubmit': state.review.question = p.question || ''; save(state); return {};
-      default: return {}; // (ride-along requests and anything new: just "ok")
+      case 'rideAlongsScheduled': done('Ride Alongs Scheduled', { how: 'Self Scheduled', agency: p.agency || '', date: shortDay() }); return {};
+      case 'request': done('Ride Alongs Scheduled', { how: 'Requested', date: shortDay() }); return {};
+      default: return {}; // (anything new: just "ok")
     }
   }
 

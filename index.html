@@ -1093,6 +1093,17 @@
   .ai-btn:hover{background:var(--deep-orange, #F47324);}
   .ai-btn:disabled{background:#c9c9c9; cursor:not-allowed;}
   .ai-checkbox-row{display:flex; align-items:center; gap:10px;}
+  /* Schedule Ride Alongs (v2) */
+  .ai-ra-opt{border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; background:var(--white);}
+  .ai-ra-opt-h{font-weight:800; color:var(--navy); font-size:14px; margin-bottom:4px;}
+  .ai-ra-opt p{margin:0 0 10px; font-size:13px; color:#5a6b76; line-height:1.45;}
+  .ai-ra-label{display:block; font-size:12.5px; font-weight:700; color:var(--navy); margin-bottom:4px;}
+  .ai-ra-opt input[type=text]{width:100%; box-sizing:border-box; margin-bottom:10px;}
+  .ai-ra-opt .ai-checkbox-row{margin-bottom:10px;}
+  .ai-ra-foot{font-size:12.5px; color:#5a6b76; line-height:1.45; margin:4px 0 10px;}
+  .ai-btn-quiet{background:var(--navy);}
+  .ai-btn-quiet:hover{background:#0b3d5a;}
+  .ai-ra-done{padding:10px 14px; border-radius:8px; background:#EAF5EC; border:1px solid #B9DDBF; color:var(--navy); font-size:13.5px; margin:10px 0;}
   /* Orientation Roster card states */
   .ai-roster{margin-top:12px;}
   .ai-roster .ai-btn{display:inline-flex; align-items:center; gap:6px; text-decoration:none;}
@@ -1848,29 +1859,39 @@
     <div class="ai-status-msg" data-status-msg></div>
   </div>
 
-  <!-- Info-only card (data-type="info") — nothing to submit or tick, so no
-       status badge.
-       Due date mirrors the Patient Contacts card. Always collapsible (ai-done):
-       starts open, remembers if the student closes/reopens it, and auto-closes
-       once Patient Contacts are submitted (see applyScheduleRaState_). -->
-  <div class="assignment-item ai-done" data-assignment="Schedule Ride Alongs" data-type="info">
+  <!-- Schedule Ride Alongs (v2, data-type="ra-schedule"): done when they either submit a Ride Along Request
+       (Requested) or self-schedule here (agency name + checkbox → Self Scheduled). One submission, no email. This is
+       the official record of where they ride (roster column O "Ride Alongs Scheduled"; agency in the Assignment Log).
+       Status item "Ride Alongs Scheduled" { how: 'Requested'|'Self Scheduled', agency, date }. See markRideAlongsScheduled_. -->
+  <div class="assignment-item" data-assignment="Ride Alongs Scheduled" data-type="ra-schedule" id="raScheduleCard">
     <div class="ai-head">
       <div class="ai-title">Schedule Ride Alongs</div>
+      <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
     <div class="ai-due" id="scheduleRaDue"></div>
-    <div class="ai-desc">
-      <b style="color:var(--navy);">You have two options for ride-alongs:</b>
-      <ol style="margin:8px 0 10px 18px; padding:0;">
-        <li style="margin-bottom:6px;"><b>Self-Schedule</b> — Call your local rescue squad and ask about setting up ride-alongs. Some departments also have a ride-along form on their website.</li>
-        <li><b>Schedule Ride Alongs through Elevate EMS</b> — Fill out a Ride Along Request form in the Student Portal using the link below. We'll set you up with an ambulance transport company (not 911). Requests need at least one month's notice, and you need your CPR certification first.</li>
-      </ol>
-      <p style="margin:0 0 8px;">All paperwork and documentation needed for your shifts are found on the Documentation page in the Patient Contacts section of the website, in addition to the physical copies mailed to you with your student shirt.</p>
-      <p style="margin:0;">Be sure that all pre-ride along requirements are met prior to beginning your ride alongs, including the Ride Along Readiness Attestation found above.</p>
+    <div class="ai-ra-done" id="raScheduleDone" style="display:none;"></div>
+    <div class="ai-ra-form" id="raScheduleForm">
+      <div class="ai-desc"><b style="color:var(--navy);">You have two options for ride-alongs.</b> Complete this once your ride-alongs are actually scheduled.</div>
+      <div class="ai-ra-opt">
+        <div class="ai-ra-opt-h">1. Self-Schedule</div>
+        <p>Call your local rescue squad and ask about setting up ride-alongs. Some departments also have a ride-along form on their website.</p>
+        <label class="ai-ra-label" for="raAgency">Agency / clinical site name</label>
+        <input type="text" id="raAgency" autocomplete="organization" placeholder="e.g. Henrico County Fire / EMS">
+        <div class="ai-checkbox-row">
+          <input type="checkbox" id="raSelfCheck">
+          <label for="raSelfCheck">I have self-scheduled my ride-alongs.</label>
+        </div>
+        <button type="button" class="ai-btn" id="raSelfSubmit" onclick="submitSelfScheduled_()">Submit</button>
+        <div class="ai-status-msg" id="raSelfMsg"></div>
+      </div>
+      <div class="ai-ra-opt">
+        <div class="ai-ra-opt-h">2. Schedule Ride Alongs through Elevate EMS</div>
+        <p>Fill out a Ride Along Request form in the Student Portal using the button below. We'll set you up with an ambulance transport company (not 911). Requests need at least one month's notice, and you need your CPR certification first. This completes on its own once your request is submitted.</p>
+        <button type="button" class="ai-btn" onclick="showAppTab('ridealong'); showPage('request');">Go to Ride Along Request Forms</button>
+      </div>
     </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button type="button" class="ai-btn" onclick="showAppTab('ridealong'); showPage('request');">Go to Ride Along Request Forms →</button>
-      <button type="button" class="ai-btn" onclick="showAppTab('ridealong'); showPage('paperwork');">Go to Documentation →</button>
-    </div>
+    <p class="ai-ra-foot">All paperwork and documentation needed for your shifts are found on the Documentation page in the Patient Contacts section of the website, in addition to the physical copies mailed to you with your student shirt. Be sure that all pre-ride along requirements are met prior to beginning your ride alongs, including the Ride Along Readiness Attestation found above.</p>
+    <button type="button" class="ai-btn ai-btn-quiet" onclick="showAppTab('ridealong'); showPage('paperwork');">Go to Documentation</button>
   </div>
 
   <div class="assignment-item" data-assignment="Ride Along Paperwork & Patient Contacts" data-type="link">
@@ -3572,6 +3593,7 @@ document.getElementById('rideAlongLocalForm').addEventListener('submit', async f
     const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify(payload) });
     const data = await res.json();
     if(data.status === "error") throw new Error(data.message || "Server reported an error.");
+    markRideAlongsScheduled_({ how: 'Requested' });
     setStatus(status, true, "Submitted! We'll reach out by email with your confirmed clinical site and date(s)/time(s).");
     this.reset();
     clearRegionSelection();
@@ -3620,6 +3642,7 @@ document.getElementById('rideAlongOosForm').addEventListener('submit', async fun
     const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify(payload) });
     const data = await res.json();
     if(data.status === "error") throw new Error(data.message || "Server reported an error.");
+    markRideAlongsScheduled_({ how: 'Requested' });
     setStatus(status, true, "Submitted! We'll reach out by email to help connect you with a clinical site near you.");
     this.reset();
   }catch(err){
@@ -4314,11 +4337,6 @@ async function pcConfirmSubmit(){
     // up on next login/page refresh via loadAssignmentStatus().
     const pcAssignmentCard = document.querySelector('.assignment-item[data-assignment="Ride Along Paperwork & Patient Contacts"]');
     if(pcAssignmentCard) markAssignmentDone(pcAssignmentCard, 'link');
-    const scheduleRaCard = document.querySelector('.assignment-item[data-assignment="Schedule Ride Alongs"]');
-    if(scheduleRaCard && !scheduleRaCard.classList.contains('ai-collapsed')){
-      setAssignmentCollapsed_(scheduleRaCard, true);
-      setScheduleRaPref_(true);
-    }
   }catch(err){
     console.error(err);
     setStatus(status, false, "Something went wrong submitting. Please try again.");
@@ -5156,7 +5174,7 @@ function closeRideAlongReadinessConfirm_(confirmed){
 
 function markAssignmentDone(itemEl, type, link){
   const label = itemEl.querySelector('[data-status-label]');
-  label.textContent = type === 'roster' ? 'Signed' : (type === 'attest' || type === 'link') ? 'Completed' : 'Submitted';
+  label.textContent = type === 'roster' ? 'Signed' : (type === 'attest' || type === 'link' || type === 'ra-schedule') ? 'Completed' : 'Submitted';
   label.classList.remove('pending');
   label.classList.add('done');
   itemEl.classList.add('ai-done'); // makes the card collapsible — see setAssignmentCollapsed_
@@ -5199,23 +5217,51 @@ function setAssignmentCollapsed_(itemEl, collapsed){
     head.removeAttribute('aria-expanded');
   }
 }
-// Schedule Ride Alongs (info-only, no badge) — open by default, but once
-// the student closes or reopens it, that choice is remembered in this
-// browser (per student email). With no saved choice yet, it auto-closes
-// once Patient Contacts are submitted.
-function scheduleRaPrefKey_(){
-  return 'scheduleRaCollapsed:' + (siteEmail || '').trim().toLowerCase();
+// SCHEDULE RIDE ALONGS (v2). Self-schedule = agency name + checkbox, one submission (type "rideAlongsScheduled");
+// a Ride Along Request completes it too. info: { how: 'Requested'|'Self Scheduled', agency, date ('Jan 20') }.
+function markRideAlongsScheduled_(info){
+  const card = document.getElementById('raScheduleCard');
+  if(!card) return;
+  info = info || {};
+  markAssignmentDone(card, 'ra-schedule');
+  const when = info.date || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const done = document.getElementById('raScheduleDone');
+  done.innerHTML = info.how === 'Self Scheduled'
+    ? '✓ Self-scheduled' + (info.agency ? ' with <b>' + escapeHtml_(info.agency) + '</b>' : '') + ' on ' + escapeHtml_(when) + '.'
+    : '✓ Ride Along Request submitted on ' + escapeHtml_(when) + '. We\u2019ll reach out by email with your clinical site.';
+  done.style.display = '';
+  document.getElementById('raScheduleForm').style.display = 'none';
 }
-function getScheduleRaPref_(){
-  try{ return localStorage.getItem(scheduleRaPrefKey_()); }catch(e){ return null; }
+function resetRideAlongsScheduled_(){
+  const card = document.getElementById('raScheduleCard');
+  if(!card) return;
+  resetAssignmentCardToPending(card, 'ra-schedule');
+  document.getElementById('raScheduleDone').style.display = 'none';
+  document.getElementById('raScheduleForm').style.display = '';
+  document.getElementById('raAgency').value = '';
+  const ck = document.getElementById('raSelfCheck'); ck.checked = false;
+  const msg = document.getElementById('raSelfMsg'); msg.textContent = ''; msg.className = 'ai-status-msg'; msg.style.display = '';
 }
-function setScheduleRaPref_(collapsed){
-  try{ localStorage.setItem(scheduleRaPrefKey_(), collapsed ? '1' : '0'); }catch(e){}
+async function submitSelfScheduled_(){
+  const agency = document.getElementById('raAgency').value.trim();
+  const ck = document.getElementById('raSelfCheck'), msg = document.getElementById('raSelfMsg'), btn = document.getElementById('raSelfSubmit');
+  if(!agency){ setStatus(msg, false, "Please enter the agency or clinical site you're riding with."); return; }
+  if(!ck.checked){ setStatus(msg, false, "Please tick the box to confirm your ride-alongs are scheduled."); return; }
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try{
+    const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({
+      type: "rideAlongsScheduled", cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword, agency: agency }) });
+    const data = await res.json();
+    if(data.status === "error") throw new Error(data.message || "Server reported an error.");
+    markRideAlongsScheduled_({ how: 'Self Scheduled', agency: agency });
+  }catch(err){
+    console.error(err);
+    setStatus(msg, false, "Something went wrong. Please try again.");
+  }finally{
+    btn.disabled = false; btn.textContent = 'Submit';
+  }
 }
-function applyScheduleRaState_(itemEl, pcSubmitted){
-  const pref = getScheduleRaPref_();
-  setAssignmentCollapsed_(itemEl, pref !== null ? pref === '1' : pcSubmitted);
-}
+
 function resetAssignmentCardToPending(itemEl, type){
   const label = itemEl.querySelector('[data-status-label]');
   label.textContent = type === 'roster' ? 'Not Signed' : (type === 'upload' || type === 'upload-multi' || type === 'upload-fcp') ? 'Not Submitted' : 'Not Completed';
@@ -5348,7 +5394,6 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
       if(!itemEl.classList.contains('ai-done')) return;
       const collapsed = !itemEl.classList.contains('ai-collapsed');
       setAssignmentCollapsed_(itemEl, collapsed);
-      if(type === 'info') setScheduleRaPref_(collapsed);
     };
     head.addEventListener('click', e => {
       if(e.target.closest('button, a, input')) return; // e.g. the ⓘ info button
@@ -5361,7 +5406,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
     });
   }
 
-  if(type === 'info'){ setAssignmentCollapsed_(itemEl, false); return; } // info-only card — just the collapse toggle above
+  if(type === 'ra-schedule') return; // its own Submit (submitSelfScheduled_); a Ride Along Request completes it too
   if(type === 'roster') return; // signed on the Admin site's signing page — see loadRosterInfo_
 
   if(type === 'link'){
@@ -5518,9 +5563,11 @@ async function loadAssignmentStatus(){
     document.querySelectorAll('.assignment-item').forEach(itemEl => {
       const assignment = itemEl.dataset.assignment;
       const type = itemEl.dataset.type;
-      if(type === 'info'){
-        // Schedule Ride Alongs has no status of its own — see applyScheduleRaState_.
-        applyScheduleRaState_(itemEl, !!items["Ride Along Paperwork & Patient Contacts"]);
+      if(type === 'ra-schedule'){
+        // (no reset unless it was done: this also re-runs when they come back to the tab, mid-typing)
+        const wasDone = itemEl.classList.contains('ai-done');
+        if(items[assignment]){ markRideAlongsScheduled_(items[assignment]); if(!wasDone) setAssignmentCollapsed_(itemEl, true); }
+        else if(wasDone) resetRideAlongsScheduled_();
         return;
       }
       if(type === 'roster') return; // the Orientation Roster card is set by loadRosterInfo_ (roster column H)
