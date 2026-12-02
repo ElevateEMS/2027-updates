@@ -5583,8 +5583,8 @@ function renderRosterCard_(info){
   if(!card || !body) return;
   const esc = escapeHtml_;
   const signBtn = info.signUrl
-    ? '<a class="ai-btn" href="' + esc(info.signUrl) + '" target="_blank" rel="noopener">✍️ Sign the Roster ↗</a>'
-    : '<button type="button" class="ai-btn" disabled>✍️ Sign the Roster</button>';
+    ? '<a class="ai-btn" href="' + esc(info.signUrl) + '" target="_blank" rel="noopener">Sign the Roster</a>'
+    : '<button type="button" class="ai-btn" disabled>Sign the Roster</button>';
   if(info.state === 'signed'){
     const wasDone = card.classList.contains('ai-done');
     markAssignmentDone(card, 'roster');
@@ -5598,7 +5598,7 @@ function renderRosterCard_(info){
       + '. Please email us to schedule a make-up orientation. Your roster will be ready to sign once you\u2019ve attended.</div>';
   }else if(info.state === 'locked'){
     body.innerHTML = '<div class="ai-roster-box lock">🔒 Signing opens <b>' + esc(info.opensText || 'when orientation starts') + '</b>, when orientation starts.</div>'
-      + '<button type="button" class="ai-btn" disabled>✍️ Sign the Roster</button>';
+      + '<button type="button" class="ai-btn" disabled>Sign the Roster</button>';
   }else{
     body.innerHTML = (info.pastDue ? '<div class="ai-roster-box late">This was due <b>' + esc(info.dueText || '') + '</b>. Please sign now: it\u2019s still required for the state records.</div>' : '')
       + signBtn + '<div class="ai-roster-note">Opens the roster in a new tab. Enter the email you enrolled with, then tap <b>Sign Here</b>.</div>';
