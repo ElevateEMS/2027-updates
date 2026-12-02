@@ -3,10 +3,17 @@
    Never copy this file (or the two lines that load it in index.html's
    <head>) to the real Student Hub repo.
 
-   Every request the page would send to the Student Hub Apps Script is
-   caught here and answered with made-up sample data, so this site never
-   talks to Google, the real script, or any real sheet. Log in with any
-   cohort, any name and any email.
+   LOGINS ARE REAL: the login check ("is this email on that cohort's
+   roster?") and the staff password check go to the live Student Hub script,
+   read-only (the same checkAccess question the real portal asks; it only
+   reads the config + roster sheets). So does the Custom cohort name for the
+   login dropdown. If that check can't be reached, nobody gets in (the real
+   portal lets people in then).
+
+   EVERYTHING ELSE is caught here and answered with made-up sample data:
+   nothing is ever written to the real script or any sheet. The staff login
+   does NOT use the real adminTestLogin (that adds an "Admin Test" row to
+   the Test roster); logins are NOT written to the Login Log.
 
    What you submit (assignments, attestations, CPR choice, review-session
    dates) is remembered in this browser only, so cards stay completed when
@@ -29,9 +36,24 @@
   const saturdays = () => { const out = []; const d = day(1); while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
     for (let i = 0; i < 5; i++) { out.push(short(d)); d.setDate(d.getDate() + 7); } return out; };
 
+  // ---- the two real, read-only checks ----
+  const REAL_GETS = ['checkAccess', 'getCustomCohortInfo'];
+  let checkFailed = false; // (set when the live login check couldn't be reached: see the access-denied swap below)
+  async function realCheck(url) {
+    try {
+      const res = await realFetch(url);
+      const data = await res.json();
+      if (data.status === 'error') throw new Error(data.message);
+      return data;
+    } catch (err) {
+      console.error('[preview] live login check failed:', err);
+      checkFailed = true;
+      return { status: 'ok', access: 'denied' };
+    }
+  }
+  const SCRIPT_URL = () => (typeof APPS_SCRIPT_URL === 'string' ? APPS_SCRIPT_URL : '');
+
   const sample = {
-    checkAccess: () => ({ access: 'full' }),
-    getCustomCohortInfo: () => ({ name: '' }),
     getAssignmentStatus: () => ({ items: state.items }),
     getAssignmentDeadlines: () => ({ deadlines: {
       firstClassPaperwork: 'Due by the first day of class',
@@ -48,8 +70,19 @@
     getCohortDocument: () => ({ found: false, doc: null }),
     getReviewSessionInfo: () => ({ info: { availableDates: saturdays(), selectedDates: state.review.selectedDates,
       question: state.review.question, hasScreenshot: false, screenshotLink: '' } }),
-    loadDraft: () => ({ found: !!state.draft, draft: state.draft })
+    loadDraft: () => ({ found: !!state.draft, draft: state.draft }),
+    getOrientationRosterInfo: () => ({ info: rosterInfo() })
   };
+  // Orientation Roster card: which state to show is picked in the yellow bar (preview only).
+  const ROSTER_STATES = [['locked', 'Opens later'], ['open', 'Sign now'], ['overdue', 'Overdue'], ['signed', 'Signed'], ['absent', 'Marked absent']];
+  function rosterInfo() {
+    const pick = state.rosterState || 'open', orient = day(-3);
+    const dateText = orient.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    return { state: pick === 'overdue' ? 'open' : pick, pastDue: pick === 'overdue',
+      opensText: day(2).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' at 11:00 AM',
+      dueText: '11:59 PM on ' + dateText, dateText: dateText, signedText: 'on ' + dateText + ' at 2:47 PM',
+      signUrl: 'https://admin.elevateemsacademy.com/sign.html' }; // (the real link will name the cohort; this one just opens the page)
+  }
   function cprInfo() {
     return { cprDayDate: long(CPR_DAY), academyWeekStartDate: long(AW), earlySelectable: true, academySelectable: true,
       currentChoice: state.cpr, canEdit: true };
@@ -61,7 +94,7 @@
     switch (p.type) {
       case 'logLogin': return { loginLogRow: 2 };
       case 'logSessionEnd': return {};
-      case 'adminTestLogin': return { cohort: p.cohortChoice || 'Test', fullName: 'Admin Test (preview)', email: 'admin-test@example.com' };
+      case 'adminTestLogin': return null; // (handled in adminLogin below: password checked for real, nothing written)
       case 'cprSignup': state.cpr = p.choice === 'academy' ? 'academy' : 'early'; save(state); return { info: cprInfo() };
       case 'assignmentUpload': case 'assignmentAttestation': if (p.assignment) done(p.assignment); return {};
       case 'agreement': done('Ride Along Agreement'); return { pdfUrl: '#' };
@@ -72,6 +105,17 @@
       case 'reviewSessionQuestionSubmit': state.review.question = p.question || ''; save(state); return {};
       default: return {}; // (ride-along requests and anything new: just "ok")
     }
+  }
+
+  // Staff login: ask the live script's read-only checkAccess with the password. Right password = full access (the script
+  // says so for staff); wrong = refused, like the real login pop-up says.
+  async function adminLogin(p) {
+    const cohort = p.cohortChoice || 'Test';
+    const data = await realCheck(SCRIPT_URL() + '?action=checkAccess&cohort=' + encodeURIComponent(cohort)
+      + '&email=' + encodeURIComponent('preview-staff-check@example.invalid') + '&adminPassword=' + encodeURIComponent(p.adminPassword || ''));
+    checkFailed = false; // (the pop-up shows its own message either way)
+    if (data.access !== 'full') return { status: 'error', message: 'Wrong password' };
+    return { status: 'ok', cohort: cohort, fullName: 'Admin Test (preview)', email: 'admin-test@example.com' };
   }
 
   function answer(obj) {
@@ -85,8 +129,13 @@
     const url = typeof input === 'string' ? input : (input && input.url) || '';
     if (!url.includes(SCRIPT_HOST)) return realFetch(input, init);
     const method = ((init && init.method) || 'GET').toUpperCase();
-    if (method === 'POST') return answer(post(init && init.body));
+    if (method === 'POST') {
+      const p = (() => { try { return JSON.parse((init && init.body) || '{}'); } catch (e) { return {}; } })();
+      if (p.type === 'adminTestLogin') return adminLogin(p).then(r => new Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } }));
+      return answer(post(init && init.body));
+    }
     const action = new URL(url).searchParams.get('action');
+    if (REAL_GETS.includes(action)) return realCheck(url).then(r => new Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } }));
     const fn = sample[action];
     if (!fn) console.warn('[preview] no sample answer for', action);
     return answer(fn ? fn() : {});
@@ -99,11 +148,26 @@
     document.title = 'PREVIEW · ' + document.title;
     const bar = document.createElement('div');
     bar.id = 'preview-bar';
-    bar.innerHTML = '<b>PREVIEW SITE</b> · sample data, not the real Student Portal · '
-      + '<button type="button" id="preview-reset">Reset sample data</button>';
+    bar.innerHTML = '<b>PREVIEW SITE</b> · real logins, sample data · not the real Student Portal · '
+      + '<button type="button" id="preview-reset">Reset sample data</button>'
+      + ' · Roster card: <select id="preview-roster"></select>';
     bar.style.cssText = 'background:#fff4d6;color:#5c4300;border-bottom:1px solid #ecd9a6;padding:7px 16px;text-align:center;'
       + 'font:500 13.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;position:relative;z-index:9999;';
     document.body.prepend(bar);
+    // Login check couldn't be reached: say so on the login screen instead of letting them in (the real portal's
+    // checkSiteAccess lets people in on any error) or showing "access denied" (they may well be on the roster).
+    const deniedModal = window.showAccessDeniedModal;
+    if (typeof deniedModal === 'function') window.showAccessDeniedModal = function () {
+      if (!checkFailed) return deniedModal.apply(this, arguments);
+      checkFailed = false;
+      const st = document.getElementById('site-login-status');
+      if (st) { st.className = 'login-status err'; st.textContent = 'Couldn\u2019t check your login right now. Please try again in a moment.'; }
+    };
+    const sel = bar.querySelector('#preview-roster');
+    sel.innerHTML = ROSTER_STATES.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('');
+    sel.value = state.rosterState || 'open';
+    sel.style.cssText = 'font:inherit;color:inherit;background:#fff;border:1px solid #ecd9a6;border-radius:6px;padding:1px 4px;';
+    sel.onchange = () => { state.rosterState = sel.value; save(state); if (typeof loadRosterInfo_ === 'function') loadRosterInfo_(); };
     const btn = bar.querySelector('#preview-reset');
     btn.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;';
     btn.onclick = () => { if (confirm('Clear the sample submissions and start fresh?')) { localStorage.removeItem(STORE_KEY); location.reload(); } };

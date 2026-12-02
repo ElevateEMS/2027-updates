@@ -1093,6 +1093,15 @@
   .ai-btn:hover{background:var(--deep-orange, #F47324);}
   .ai-btn:disabled{background:#c9c9c9; cursor:not-allowed;}
   .ai-checkbox-row{display:flex; align-items:center; gap:10px;}
+  /* Orientation Roster card states */
+  .ai-roster{margin-top:12px;}
+  .ai-roster .ai-btn{display:inline-flex; align-items:center; gap:6px; text-decoration:none;}
+  .ai-roster-note{margin-top:8px; font-size:12.5px; color:#5a6b76;}
+  .ai-roster-box{padding:10px 14px; border-radius:8px; font-size:13.5px; line-height:1.45; color:var(--navy); margin-bottom:10px;}
+  .ai-roster-box.lock{background:var(--cream-deep); border:1px solid var(--line);}
+  .ai-roster-box.late{background:#FFF6D6; border:1px solid #F0D27A;}
+  .ai-roster-box.absent{background:#FDECEA; border:1px solid #F2B8B0;}
+  .ai-roster-box.signed{background:#EAF5EC; border:1px solid #B9DDBF;}
   .ai-checkbox-row input[type=checkbox]{width:20px; height:20px; accent-color:var(--orange); cursor:pointer;}
   .ai-checkbox-row label{font-size:13.5px; color:var(--navy); cursor:pointer; margin:0;}
   .review-date-btn{
@@ -1740,20 +1749,19 @@
     <div class="ai-status-msg" data-status-msg></div>
   </div>
 
-  <div class="assignment-item" data-assignment="Orientation Roster" data-type="attest">
+  <!-- Orientation Roster: students sign the official VAOEMS roster on the Admin site's signing page (one link per
+       cohort; they enter their email there to find their spot). The card shows one of: signing opens at… / Sign the
+       Roster / marked absent; done (Signed) once roster column H is ticked. See loadRosterInfo_. -->
+  <div class="assignment-item" data-assignment="Orientation Roster" data-type="roster" id="rosterCard">
     <div class="ai-head">
       <div class="ai-title">Orientation Roster
       </div>
-      <span class="ai-status pending" data-status-label>Not Completed</span>
+      <span class="ai-status pending" data-status-label>Not Signed</span>
     </div>
     <div class="ai-due" id="orientationDue"></div>
     <div class="ai-instr-slot" data-info="orientation"></div>
-    <div class="ai-desc">Confirm you've signed the roster sent to your email verifying your attendance at orientation.</div>
-    <div class="ai-checkbox-row">
-      <input type="checkbox" id="attest-orientation" data-attest-checkbox>
-      <label for="attest-orientation">I have signed the orientation roster.</label>
-    </div>
-    <div class="ai-status-msg" data-status-msg></div>
+    <div class="ai-desc">Sign the official VAOEMS roster to verify you attended orientation and the first class paperwork overview.</div>
+    <div class="ai-roster" id="rosterBody"></div>
   </div>
 
   <div class="assignment-item" data-assignment="Fingerprinting" data-type="upload">
@@ -4640,6 +4648,7 @@ async function enterAppShell(){
   // Load this cohort's computed assignment deadlines (First Day of Class /
   // Academy Week Start dates Bella enters on the cohort's Roster sheet).
   loadAssignmentDeadlines();
+  loadRosterInfo_();
 
   // Load this student's CPR Skills Check-Off Sign-Up state (their current
   // choice, if any, and whether each day is still selectable).
@@ -4976,14 +4985,14 @@ const ASSIGNMENT_INFO = {
   orientation: {
     title: "Orientation Roster",
     body: `
-      <p>Please check your email for a signature request from BoldSign. You are required to sign the course roster for VAOEMS records to verify your attendance at orientation and the first class paperwork overview.</p>
+      <p>You are required to sign the course roster for VAOEMS records to verify your attendance at orientation and the first class paperwork overview.</p>
       <p><b>Instructions for Signing:</b></p>
       <ul>
-        <li>You must use the DRAW signature feature. Typed names are not accepted, as a handwritten digital signature is required for state records.</li>
-        <li>Be sure to include your certification number (found in your VAOEMS portal).</li>
-        <li>When you're done, you must click "Finish" to finalize your portion of the document.</li>
+        <li>Tap <b>Sign the Roster</b>, then enter the email you enrolled with to find your spot on the roster.</li>
+        <li>Tap <b>Sign Here</b> in your signature box and draw your signature with your finger, stylus or mouse. Typed names are not accepted, as a handwritten digital signature is required for state records.</li>
+        <li>Signing opens when orientation starts and must be completed by 11:59 PM that day (late enrollees: within 24 hours of your orientation), along with your other first-class paperwork signatures.</li>
       </ul>
-      <p>This must be completed today along with your other first-class paperwork signatures. Once you have submitted your signature in BoldSign, please mark this assignment as "Complete" to clear it from your to-do list.</p>
+      <p>This assignment shows as completed automatically once your signature is in.</p>
       <p>Please note: The attendance times will be 11:00 AM – 3:00 PM for everyone (regardless of early arrival), as these are the specific hours that are slotted with the state.</p>
     `
   },
@@ -5147,7 +5156,7 @@ function closeRideAlongReadinessConfirm_(confirmed){
 
 function markAssignmentDone(itemEl, type, link){
   const label = itemEl.querySelector('[data-status-label]');
-  label.textContent = (type === 'attest' || type === 'link') ? 'Completed' : 'Submitted';
+  label.textContent = type === 'roster' ? 'Signed' : (type === 'attest' || type === 'link') ? 'Completed' : 'Submitted';
   label.classList.remove('pending');
   label.classList.add('done');
   itemEl.classList.add('ai-done'); // makes the card collapsible — see setAssignmentCollapsed_
@@ -5209,7 +5218,7 @@ function applyScheduleRaState_(itemEl, pcSubmitted){
 }
 function resetAssignmentCardToPending(itemEl, type){
   const label = itemEl.querySelector('[data-status-label]');
-  label.textContent = (type === 'upload' || type === 'upload-multi' || type === 'upload-fcp') ? 'Not Submitted' : 'Not Completed';
+  label.textContent = type === 'roster' ? 'Not Signed' : (type === 'upload' || type === 'upload-multi' || type === 'upload-fcp') ? 'Not Submitted' : 'Not Completed';
   label.classList.remove('done');
   label.classList.add('pending');
   itemEl.classList.remove('ai-done');
@@ -5353,6 +5362,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
   }
 
   if(type === 'info'){ setAssignmentCollapsed_(itemEl, false); return; } // info-only card — just the collapse toggle above
+  if(type === 'roster') return; // signed on the Admin site's signing page — see loadRosterInfo_
 
   if(type === 'link'){
     // Stash the button's original text/onclick before markAssignmentDone
@@ -5513,6 +5523,7 @@ async function loadAssignmentStatus(){
         applyScheduleRaState_(itemEl, !!items["Ride Along Paperwork & Patient Contacts"]);
         return;
       }
+      if(type === 'roster') return; // the Orientation Roster card is set by loadRosterInfo_ (roster column H)
       resetAssignmentCardToPending(itemEl, type); // always reset first — see comment on that function for why
       if(items[assignment]){
         markAssignmentDone(itemEl, type, items[assignment].link);
@@ -5547,6 +5558,60 @@ async function loadAssignmentStatus(){
 // Academy Week Start). Vital Signs Practice isn't included — its deadline
 // is student-dependent, not a fixed cohort date, so it keeps the static
 // guidance text already in its markup.
+// ORIENTATION ROSTER card. getOrientationRosterInfo (Student Hub script) answers for this student:
+//   state: 'locked' (signing opens when their orientation starts) | 'open' | 'absent' (marked absent on their roster)
+//          | 'signed' (roster column H ticked — the card is also marked done by getAssignmentStatus)
+//   opensText "Saturday, January 9 at 11:00 AM", dueText, pastDue, dateText, signedText, signUrl (the cohort's
+//   signing page on the Admin site: they enter their email there to find their spot).
+async function loadRosterInfo_(){
+  const myGeneration = siteLoginGeneration;
+  const body = document.getElementById('rosterBody');
+  if(!body) return;
+  try{
+    const res = await fetch(APPS_SCRIPT_URL + "?action=getOrientationRosterInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
+    const data = await res.json();
+    if(data.status === "error") throw new Error(data.message);
+    if(myGeneration !== siteLoginGeneration) return;
+    renderRosterCard_(data.info || {});
+  }catch(err){
+    console.error("loadRosterInfo_ error:", err);
+    body.innerHTML = '';
+  }
+}
+function renderRosterCard_(info){
+  const card = document.getElementById('rosterCard'), body = document.getElementById('rosterBody');
+  if(!card || !body) return;
+  const esc = escapeHtml_;
+  const signBtn = info.signUrl
+    ? '<a class="ai-btn" href="' + esc(info.signUrl) + '" target="_blank" rel="noopener">✍️ Sign the Roster ↗</a>'
+    : '<button type="button" class="ai-btn" disabled>✍️ Sign the Roster</button>';
+  if(info.state === 'signed'){
+    const wasDone = card.classList.contains('ai-done');
+    markAssignmentDone(card, 'roster');
+    if(!wasDone) setAssignmentCollapsed_(card, true); // (collapsed by default, like the other done cards)
+    body.innerHTML = '<div class="ai-roster-box signed">✓ Signed' + (info.signedText ? ' ' + esc(info.signedText) : '') + '. Thank you!</div>';
+    return;
+  }
+  resetAssignmentCardToPending(card, 'roster');
+  if(info.state === 'absent'){
+    body.innerHTML = '<div class="ai-roster-box absent">You were marked absent for orientation' + (info.dateText ? ' on <b>' + esc(info.dateText) + '</b>' : '')
+      + '. Please email us to schedule a make-up orientation. Your roster will be ready to sign once you\u2019ve attended.</div>';
+  }else if(info.state === 'locked'){
+    body.innerHTML = '<div class="ai-roster-box lock">🔒 Signing opens <b>' + esc(info.opensText || 'when orientation starts') + '</b>, when orientation starts.</div>'
+      + '<button type="button" class="ai-btn" disabled>✍️ Sign the Roster</button>';
+  }else{
+    body.innerHTML = (info.pastDue ? '<div class="ai-roster-box late">This was due <b>' + esc(info.dueText || '') + '</b>. Please sign now: it\u2019s still required for the state records.</div>' : '')
+      + signBtn + '<div class="ai-roster-note">Opens the roster in a new tab. Enter the email you enrolled with, then tap <b>Sign Here</b>.</div>';
+  }
+}
+// Back from signing in the other tab: check again so the card turns Signed without a reload.
+window.addEventListener('focus', () => {
+  const card = document.getElementById('rosterCard');
+  if(siteEmail && card && !card.classList.contains('ai-done') && document.getElementById('app-shell').style.display === 'block'){
+    loadAssignmentStatus(); loadRosterInfo_();
+  }
+});
+
 async function loadAssignmentDeadlines(){
   const myGeneration = siteLoginGeneration;
   try{
