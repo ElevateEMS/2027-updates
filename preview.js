@@ -30,7 +30,7 @@
   // ---- remembered sample state (this browser only) ----
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } };
   const save = s => { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {} };
-  let state = Object.assign({ items: {}, cpr: null, review: { selectedDates: [], question: '' }, draft: null }, load());
+  let state = Object.assign({ items: {}, cpr: null, review: { selectedDates: [], questions: [] }, draft: null }, load());
 
   // ---- sample dates, always relative to today ----
   const day = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
@@ -73,7 +73,7 @@
       syllabusAvailable: false, scheduleAvailable: false, announcement: 'Sample announcement: this is the preview site with made-up data.' } }),
     getCohortDocument: () => ({ found: false, doc: null }),
     getReviewSessionInfo: () => ({ info: { availableDates: saturdays(), selectedDates: state.review.selectedDates,
-      question: state.review.question, hasScreenshot: false, screenshotLink: '' } }),
+      questions: state.review.questions || [] } }),
     loadDraft: () => ({ found: !!state.draft, draft: state.draft }),
     getOrientationRosterInfo: () => ({ info: rosterInfo() })
   };
@@ -119,7 +119,10 @@
       case 'saveDraft': state.draft = p.draft || state.draft; save(state); return {};
       case 'finalizeContacts': done('Ride Along Paperwork & Patient Contacts'); return {};
       case 'reviewSessionDatesUpdate': state.review.selectedDates = p.selectedDates || p.dates || []; save(state); return {};
-      case 'reviewSessionQuestionSubmit': state.review.question = p.question || ''; save(state); return {};
+      case 'reviewSessionQuestionSubmit': { const list = state.review.questions = state.review.questions || [];
+        list.push({ id: 'q' + Date.now(), date: p.sessionDate || '', question: p.question || '', shotLink: p.file ? 'https://drive.google.com/' : '', at: new Date().toISOString() });
+        save(state); return { questions: list }; }
+      case 'reviewSessionQuestionDelete': state.review.questions = (state.review.questions || []).filter(q => q.id !== p.id); save(state); return { questions: state.review.questions };
       case 'rideAlongsScheduled': done('Ride Alongs Scheduled', { how: 'Self Scheduled', agency: p.agency || '', date: shortDay() }); return {};
       case 'request': done('Ride Alongs Scheduled', { how: 'Requested', date: shortDay() }); return {};
       default: return {}; // (anything new: just "ok")

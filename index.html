@@ -810,6 +810,15 @@
   .login-card #site-login-code{letter-spacing:.3em;text-align:center;font-weight:700;}
   .login-links{text-align:center;margin-top:12px;font-size:12.5px;color:#9aa3ab;}
   .login-links a{color:var(--navy);}
+  .rs-myq{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;}
+  .rs-myq h4{margin:0 0 8px;font-size:13.5px;color:var(--navy);font-weight:800;}
+  .rs-myq .rs-myq-date{font-size:12.5px;font-weight:700;color:#5a6b76;margin:12px 0 6px;}
+  .rs-myq ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .rs-myq li{display:flex;gap:10px;align-items:flex-start;background:#f6f8fa;border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.45;color:var(--navy);}
+  .rs-myq li span{flex:1;white-space:pre-wrap;word-break:break-word;}
+  .rs-myq li a{color:inherit;text-decoration:underline;}
+  .rs-myq li button{background:none;border:0;color:#8a96a0;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;}
+  .rs-myq li button:hover{color:var(--navy);}
   .access-banner{
     background:#fff4e5;
     border:1px solid #f2c98f;
@@ -1251,6 +1260,18 @@
     <h3 id="access-denied-title">Access Not Available</h3>
     <div id="access-denied-text">This email doesn't have access to the Student Portal. Please reach out to Elevate EMS staff for help.</div>
     <button class="ai-modal-close-btn" onclick="closeAccessDeniedModal()">OK</button>
+  </div>
+</div>
+
+<!-- A question for a session they aren't signed up for: sign up now, or pick another session. -->
+<div class="ai-modal-overlay" id="review-signup-modal" style="display:none;">
+  <div class="ai-modal">
+    <h3>You're not signed up for this session</h3>
+    <div id="review-signup-text"></div>
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button type="button" class="ai-modal-close-btn" onclick="closeReviewSignupModal_('pick')" style="flex:1; background:#eceef1; color:var(--navy);">Pick a Different Session</button>
+      <button type="button" class="ai-modal-close-btn" onclick="closeReviewSignupModal_('signup')" style="flex:1;">Sign Me Up</button>
+    </div>
   </div>
 </div>
 
@@ -1700,6 +1721,10 @@
     <div style="background:var(--white); border-radius:14px; box-shadow:var(--shadow); border:1px solid var(--line); padding:20px 22px;">
       <div style="font-weight:800; font-size:15px; color:var(--navy); margin-bottom:14px;">💬 Questions or Topics for the Session</div>
 
+      <!-- Each question is for one session (picked here), and they can send as many as they like. -->
+      <label for="reviewSessionQuestionDate" style="font-weight:700; font-size:13.5px; color:var(--navy); display:block; margin-bottom:6px;">Which session is this for?</label>
+      <select id="reviewSessionQuestionDate" style="width:100%; max-width:320px; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-family:inherit; font-size:16px; margin-bottom:16px; background:#fff; color:var(--navy);"></select>
+
       <label for="reviewSessionQuestion" style="font-weight:700; font-size:13.5px; color:var(--navy); display:block; margin-bottom:6px;">Optional: Share any specific questions or topics you'd like covered during the session</label>
       <textarea id="reviewSessionQuestion" rows="3" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-family:inherit; font-size:16px; margin-bottom:16px; resize:vertical;" placeholder="e.g. Can we review oxygenation and how the process of diffusion works?"></textarea>
 
@@ -1709,6 +1734,9 @@
       <button type="button" class="ai-btn" style="margin-top:14px;" onclick="submitReviewSessionQuestion()">Submit</button>
 
       <div id="reviewSessionQuestionStatusMsg" class="ai-status-msg" style="margin-top:10px;"></div>
+
+      <!-- What they've sent, by session (newest first), each with × to take it back. -->
+      <div id="reviewSessionMyQuestions" class="rs-myq" style="display:none;"></div>
     </div>
 
   </div>
@@ -6249,14 +6277,8 @@ async function loadReviewSessionInfo(){
       `).join('');
     }
 
-    document.getElementById('reviewSessionQuestion').value = info.question || '';
-
-    if(info.hasScreenshot){
-      const linkHtml = info.screenshotLink
-        ? `Screenshot uploaded — <a href="${info.screenshotLink}" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">view it here</a>`
-        : "Screenshot uploaded";
-      setReviewSessionMsg('reviewSessionQuestionStatusMsg', true, linkHtml);
-    }
+    fillReviewQuestionDates_(availableDates, info.selectedDates || []);
+    renderMyReviewQuestions_(info.questions || []);
   }catch(err){
     console.error("loadReviewSessionInfo error:", err);
     // fails silently — the card just stays empty until it loads
@@ -6298,19 +6320,59 @@ async function saveReviewSessionDates(){
   }
 }
 
-// Submit button for the question/screenshot section — only fires on an
-// explicit click, never automatically. Deliberately does NOT touch the
-// student's date selections at all — see handleReviewSessionQuestionSubmit
-// in Code.gs. Blocks a genuinely empty submission (no text, no file) —
-// both fields are optional individually, but submitting neither would
-// just inflate the Questions Submitted count on the sheet for no reason.
+// "Which session is this for?": the upcoming sessions, starting on the next one they're signed up for.
+function fillReviewQuestionDates_(dates, selected){
+  const sel = document.getElementById('reviewSessionQuestionDate'), keep = sel.value;
+  sel.innerHTML = dates.length ? dates.map(d => `<option value="${escapeHtml_(d)}">${escapeHtml_(d)}</option>`).join('') : '<option value="">No sessions scheduled yet</option>';
+  sel.disabled = !dates.length;
+  sel.value = dates.includes(keep) ? keep : (dates.find(d => selected.includes(d)) || dates[0] || '');
+}
+// "Your questions": what they've sent, by session, newest first. questions: [{ id, date, question, shotLink, at }]
+function renderMyReviewQuestions_(questions){
+  const box = document.getElementById('reviewSessionMyQuestions');
+  if(!questions.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  const byDate = {};
+  questions.forEach(q => { (byDate[q.date] = byDate[q.date] || []).push(q); });
+  const order = Object.keys(byDate).sort((a, b) => new Date(a) - new Date(b));
+  box.innerHTML = '<h4>Your questions</h4>' + order.map(d => `<div class="rs-myq-date">Session on ${escapeHtml_(d)}</div><ul>${
+    byDate[d].sort((a, b) => String(b.at).localeCompare(String(a.at))).map(q => `<li><span>${escapeHtml_(q.question || '')}${
+      q.shotLink ? `${q.question ? ' · ' : ''}<a href="${escapeHtml_(q.shotLink)}" target="_blank" rel="noopener">Screenshot</a>` : ''}</span>
+      <button type="button" onclick="deleteReviewQuestion_('${escapeHtml_(q.id)}')" aria-label="Remove this question" title="Remove">×</button></li>`).join('')}</ul>`).join('');
+  box.style.display = '';
+}
+
+// The "not signed up" pop-up: resolves 'signup' or 'pick'.
+let reviewSignupResolve_ = null;
+function askReviewSignup_(date){
+  document.getElementById('review-signup-text').innerHTML = `You picked the review session on <b>${escapeHtml_(date)}</b> for this question, but you're not signed up for that session. Sign up now, or pick a different session.`;
+  document.getElementById('review-signup-modal').style.display = 'flex';
+  return new Promise(resolve => { reviewSignupResolve_ = resolve; });
+}
+function closeReviewSignupModal_(choice){
+  document.getElementById('review-signup-modal').style.display = 'none';
+  if(reviewSignupResolve_){ reviewSignupResolve_(choice); reviewSignupResolve_ = null; }
+}
+
+// Submit: each one is a new question for the session picked (nothing gets replaced). Never touches their date
+// sign-ups, except when they choose "Sign Me Up" in the pop-up. Blocks a genuinely empty submission.
 async function submitReviewSessionQuestion(){
   const questionText = document.getElementById('reviewSessionQuestion').value.trim();
   const fileInput = document.getElementById('reviewSessionFileInput');
   const file = fileInput.files[0];
+  const sel = document.getElementById('reviewSessionQuestionDate'), date = sel.value;
+  if(!date){
+    setReviewSessionMsg('reviewSessionQuestionStatusMsg', false, "There aren't any review sessions scheduled yet.");
+    return;
+  }
   if(!questionText && !file){
     setReviewSessionMsg('reviewSessionQuestionStatusMsg', false, "Add a question or a screenshot before submitting.");
     return;
+  }
+  if(!getSelectedReviewDates().includes(date)){
+    const choice = await askReviewSignup_(date);
+    if(choice !== 'signup'){ sel.focus(); return; }
+    const btn = document.querySelector(`.review-date-btn[data-date="${CSS.escape(date)}"]`);
+    if(btn && !btn.classList.contains('selected')){ btn.classList.add('selected'); await queueReviewSessionSave_(saveReviewSessionDates); }
   }
 
   setReviewSessionMsg('reviewSessionQuestionStatusMsg', null, "Please wait — submitting…");
@@ -6318,6 +6380,7 @@ async function submitReviewSessionQuestion(){
     const payload = {
       type: "reviewSessionQuestionSubmit",
       cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword,
+      sessionDate: date,
       question: document.getElementById('reviewSessionQuestion').value
     };
 
@@ -6329,22 +6392,29 @@ async function submitReviewSessionQuestion(){
     const data = await res.json();
     if(data.status === "error") throw new Error(data.message || "Server reported an error.");
 
-    // Clear the textbox so it's obvious the submission went through — the
-    // question itself is still saved on the sheet (see
-    // handleReviewSessionQuestionSubmit in Code.gs), this is purely a
-    // visual reset so a student doesn't stare at their own typed text and
-    // wonder if it actually sent.
+    // Clear the boxes so it's obvious it went through; it now shows under "Your questions".
     document.getElementById('reviewSessionQuestion').value = '';
-
-    if(file){
-      setReviewSessionMsg('reviewSessionQuestionStatusMsg', true, "Submitted — screenshot uploaded!");
-      fileInput.value = '';
-    }else{
-      setReviewSessionMsg('reviewSessionQuestionStatusMsg', true, "Submitted!");
-    }
+    fileInput.value = '';
+    if(data.questions) renderMyReviewQuestions_(data.questions);
+    setReviewSessionMsg('reviewSessionQuestionStatusMsg', true, "Submitted! You can send another question any time.");
   }catch(err){
     console.error("submitReviewSessionQuestion error:", err);
     setReviewSessionMsg('reviewSessionQuestionStatusMsg', false, "Something went wrong submitting that. Please try again.");
+  }
+}
+
+// × on one of "Your questions": takes it back (it comes off the sheet).
+async function deleteReviewQuestion_(id){
+  if(!confirm("Remove this question?")) return;
+  try{
+    const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({ type: "reviewSessionQuestionDelete",
+      cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword, id: id }) });
+    const data = await res.json();
+    if(data.status === "error") throw new Error(data.message || "Server reported an error.");
+    renderMyReviewQuestions_(data.questions || []);
+  }catch(err){
+    console.error("deleteReviewQuestion_ error:", err);
+    setReviewSessionMsg('reviewSessionQuestionStatusMsg', false, "Couldn't remove that question. Please try again.");
   }
 }
 
