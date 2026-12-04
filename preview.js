@@ -3,12 +3,16 @@
    Never copy this file (or the two lines that load it in index.html's
    <head>) to the real Student Hub repo.
 
-   LOGINS ARE REAL: the login check ("is this email on that cohort's
-   roster?") and the staff password check go to the live Student Hub script,
-   read-only (the same checkAccess question the real portal asks; it only
-   reads the config + roster sheets). So does the Custom cohort name for the
-   login dropdown. If that check can't be reached, nobody gets in (the real
-   portal lets people in then).
+   STUDENT SIGN-IN IS SAMPLE: the email → 6-digit code sign-in isn't in the
+   live script yet, so any email works, no email is sent, and any 6 digits
+   sign you in. "Sign in as" in the yellow bar picks what the script would
+   say: Full, Limited (Assignments only + banner), Former (Course Content
+   only), Blocked, or Not on a roster.
+
+   THE STAFF LOGIN IS REAL: its password check goes to the live Student Hub
+   script, read-only (the same checkAccess question the real portal asks; it
+   only reads the config + roster sheets). If that check can't be reached,
+   nobody gets in (the real portal lets people in then).
 
    EVERYTHING ELSE is caught here and answered with made-up sample data:
    nothing is ever written to the real script or any sheet. The staff login
@@ -37,7 +41,7 @@
     for (let i = 0; i < 5; i++) { out.push(short(d)); d.setDate(d.getDate() + 7); } return out; };
 
   // ---- the two real, read-only checks ----
-  const REAL_GETS = ['checkAccess', 'getCustomCohortInfo'];
+  const REAL_GETS = ['checkAccess'];
   let checkFailed = false; // (set when the live login check couldn't be reached: see the access-denied swap below)
   async function realCheck(url) {
     try {
@@ -94,9 +98,17 @@
   const shortDay = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const done = (name, extra) => { state.items[name] = Object.assign({ link: '#' }, extra || {}); save(state); };
 
+  // ---- sample sign-in (email → code → session) ----
+  const ACCESS_PICKS = [['full', 'Full'], ['limited', 'Limited'], ['resources', 'Former'], ['blocked', 'Blocked'], ['notFound', 'Not on a roster']];
+  const session = email => ({ token: 'preview-' + Date.now(), email: email, fullName: 'Sample Student', cohort: 'Spring 2027',
+    cohortName: 'Spring 2027', access: state.access === 'notFound' ? 'full' : (state.access || 'full') });
   function post(body) {
     const p = (() => { try { return JSON.parse(body || '{}'); } catch (e) { return {}; } })();
     switch (p.type) {
+      case 'sendLoginCode': return state.access === 'notFound' ? { status: 'error', message: 'notFound' } : {};
+      case 'verifyLoginCode': return /^\d{6}$/.test(String(p.code || '')) ? session(p.email) : { status: 'error', message: 'badCode' };
+      case 'resumeSession': return session(p.email);
+      case 'endSession': return {};
       case 'logLogin': return { loginLogRow: 2 };
       case 'logSessionEnd': return {};
       case 'adminTestLogin': return null; // (handled in adminLogin below: password checked for real, nothing written)
@@ -155,8 +167,9 @@
     document.title = 'PREVIEW · ' + document.title;
     const bar = document.createElement('div');
     bar.id = 'preview-bar';
-    bar.innerHTML = '<b>PREVIEW SITE</b> · real logins, sample data · not the real Student Portal · '
+    bar.innerHTML = '<b>PREVIEW SITE</b> · sample sign-in &amp; data · not the real Student Portal · '
       + '<button type="button" id="preview-reset">Reset sample data</button>'
+      + ' · Sign in as: <select id="preview-access"></select>'
       + ' · Roster card: <select id="preview-roster"></select>'
       + ' · Review session: <select id="preview-rv"><option value="">Not completed</option><option value="1">Completed</option></select>'
       + ' · Paperwork review: <select id="preview-pw"><option value="">None</option><option value="approved">Approved</option><option value="revisions">Needs revisions</option><option value="rejected">Rejected</option></select>';
@@ -177,6 +190,11 @@
     sel.value = state.rosterState || 'open';
     sel.style.cssText = 'font:inherit;color:inherit;background:#fff;border:1px solid #ecd9a6;border-radius:6px;padding:1px 4px;';
     sel.onchange = () => { state.rosterState = sel.value; save(state); if (typeof loadRosterInfo_ === 'function') loadRosterInfo_(); };
+    const ac = bar.querySelector('#preview-access');
+    ac.innerHTML = ACCESS_PICKS.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('');
+    ac.value = state.access || 'full';
+    ac.style.cssText = sel.style.cssText;
+    ac.onchange = () => { state.access = ac.value; save(state); }; // (takes effect at the next sign-in, or reload)
     const pw = bar.querySelector('#preview-pw');
     pw.value = state.pwReview || '';
     pw.style.cssText = sel.style.cssText;
