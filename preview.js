@@ -160,13 +160,13 @@
   const qzRes = () => { if (!state.qz || state.qzSeedPick === 'pastdue') { state.qz = qzSeed('progress'); state.qzSeedPick = 'progress'; } return state.qz; };
   const dueText = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' at '
     + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  // One quiz / exam's deadline ('01'…'38', 'pharm', 'exam-1'…): { due: Date, extended } — null for Clinical Readiness.
+  // One quiz / exam's deadline ('01'…'38', 'pharm', 'ride', 'exam-1'…): { due: Date, extended }. Custom: Clinical
+  // Readiness with the Module 2 Exam (Admin's Fill from Suggested Schedule does the same).
   function qzDue(key) {
-    if (key === 'ride') return null;
     const pick = state.qzDlPick || 'standard', std = day(pick === 'passed' ? -1 : 44); std.setHours(8, 0, 0, 0);
     if (!/^custom/.test(pick)) return { due: std };
     if (pick === 'customExt' && key === '12') { const d = day(3); d.setHours(23, 59, 0, 0); return { due: d, extended: true }; }
-    const w = /^exam-/.test(key) ? EXAM_WEEK[key.slice(5)] : CH_WEEK[key === 'pharm' ? 12 : Number(key)];
+    const w = key === 'ride' ? EXAM_WEEK[2] : /^exam-/.test(key) ? EXAM_WEEK[key.slice(5)] : CH_WEEK[key === 'pharm' ? 12 : Number(key)];
     const d = day(-35 + w * 7 - 1); d.setHours(23, 59, 0, 0);
     return { due: d > std ? std : d };
   }

@@ -16,10 +16,10 @@
                                     extended, score, tries, retake: none|unlocked|used, intro } },
                     weights: { quizzes: 20, exams: 50, final: 30 } }
        keys: "01"…"38" (chapter quizzes, Ch 39 has none), "pharm", "ride". best/score = % or null.
-       Deadlines (Admin: Course Details → Quiz & exam deadlines, cohorts/{key}.qzDeadlines): Standard = every chapter quiz,
-       Pharmacology and the module exams lock 24 h before Academy Week starts; Custom = each one's own date (blank =
-       standard). One student's extension (students/{sid}.qzExt) wins: extended: true. Clinical Readiness: no deadline
-       (dueText "", never closed). closed = its deadline has passed.
+       Deadlines (Admin: Course Details → Deadlines, cohorts/{key}.qzDeadlines): Standard = all coursework (chapter quizzes,
+       Pharmacology, Clinical Readiness and the module exams) locks 24 h before Academy Week starts; Custom = each one's
+       own date (blank = standard; Clinical Readiness = key "ride"). One student's extension (students/{sid}.qzExt)
+       wins: extended: true. closed = its deadline has passed.
      quizStart { quiz } / examStart { module } → { attempt, questions }   (errors: closed, notOpen, openElsewhere,
                     noRetake, limited — shown on the start page)
      quizSubmit { attempt, answers, seconds, timeUp, events } → { score, total, pct, passed, review }  (exams: no review)
@@ -155,7 +155,7 @@ function qzOpenGrades(){
   document.getElementById('qzGradesList').innerHTML =
     `<p class="qzg-sum">Coursework so far: <b>${g.pct == null ? '–' : g.pct + '%'}</b> <span class="qz-sub">· quizzes ${g.w.quizzes}%, module exams ${g.w.exams}%, final exam ${g.w.final}% after Academy Week</span></p>`
     + html
-    + (ride ? `<h4>Before clinical shifts</h4><table class="qzg-table"><tr class="qzg-req"><td>${qzEsc(ride.title)} <span class="qz-sub">(required · ${ride.passMark}% to pass)</span></td><td>${cell(ride)}</td></tr></table>` : '')
+    + (ride ? `<h4>Before clinical shifts</h4><table class="qzg-table"><tr class="qzg-req"><td>${qzEsc(ride.title)} <span class="qz-sub">(required · ${ride.passMark}% to pass)</span></td><td>${ride.best == null && ride.closed ? '<span class="qz-sub">Not taken (closed)</span>' : cell(ride)}</td></tr></table>` : '')
     + '<p class="qz-sub" style="margin-top:12px;">Quizzes count your best score. Anything that closes without being taken counts as 0. Pharmacology and Clinical Readiness are pass/fail requirements: they don’t count toward your course grade.</p>';
   document.getElementById('qzGradesModal').style.display = 'flex';
 }
@@ -173,7 +173,7 @@ function qzPaintRide_(){
   const wasDone = card.classList.contains('ai-done');
   card.classList.toggle('ai-done', passed);
   if(passed && !wasDone) setAssignmentCollapsed_(card, true); else if(!passed) setAssignmentCollapsed_(card, false);
-  card.querySelector('.ai-due').textContent = passed || !q.dueText ? '' : (q.closed ? 'Closed' : (q.extended ? 'Extended to ' : 'Due ') + q.dueText); // (no deadline: open until they pass)
+  card.querySelector('.ai-due').textContent = passed || !q.dueText ? '' : q.closed ? 'Closed: ask your instructor if you still need to take it' : (q.extended ? 'Extended to ' : 'Due ') + q.dueText;
   card.querySelector('[data-qz-ride-line]').innerHTML = q.best != null
     ? `Best score: <b>${qzPct(q.best)}</b> · ${q.tries} ${q.tries === 1 ? 'try' : 'tries'} · ${q.passMark}% to pass` : `${q.passMark}% to pass. You can retake it as many times as you need.`;
   const btn = card.querySelector('[data-qz-ride-btn]');
