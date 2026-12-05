@@ -145,7 +145,7 @@
   // Starting points for the yellow bar's "Quizzes:" picker.
   const QZ_SEEDS = [['progress', 'Some done'], ['fresh', 'Fresh start'], ['retake', 'Exam retake unlocked'], ['elsewhere', 'Exam open on another device']];
   // Deadlines (Admin: Course Details → Quiz & exam deadlines). Standard = 24 h before Academy Week (8 AM the day before);
-  // Custom = a weekly schedule like Hatzalah's (11:59 PM the day before each week's meeting, orientation 5 weeks ago).
+  // Custom = a weekly schedule like Hatzalah's (11:59 PM the Saturday ending each week, orientation 5 weeks ago).
   const DL_PICKS = [['standard', 'Standard (24 h before AW)'], ['passed', 'Standard, already passed'], ['custom', 'Custom (weekly)'], ['customExt', 'Custom + 1 extension']];
   const CH_WEEK = [0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 12, 13, 13, 14, 14, 15, 15, 16, 17, 17, 18, 18];
   const EXAM_WEEK = { 1: 3, 2: 7, 3: 11, 4: 14, 5: 19 };
@@ -161,13 +161,13 @@
   const dueText = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' at '
     + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   // One quiz / exam's deadline ('01'…'38', 'pharm', 'ride', 'exam-1'…): { due: Date, extended }. Custom: Clinical
-  // Readiness with the Module 2 Exam (Admin's Fill from Suggested Schedule does the same).
+  // Readiness with the Module 2 Exam (Admin's Fill from Schedule does the same).
   function qzDue(key) {
     const pick = state.qzDlPick || 'standard', std = day(pick === 'passed' ? -1 : 44); std.setHours(8, 0, 0, 0);
     if (!/^custom/.test(pick)) return { due: std };
     if (pick === 'customExt' && key === '12') { const d = day(3); d.setHours(23, 59, 0, 0); return { due: d, extended: true }; }
     const w = key === 'ride' ? EXAM_WEEK[2] : /^exam-/.test(key) ? EXAM_WEEK[key.slice(5)] : CH_WEEK[key === 'pharm' ? 12 : Number(key)];
-    const d = day(-35 + w * 7 - 1); d.setHours(23, 59, 0, 0);
+    const d = day(-35 + w * 7); d.setDate(d.getDate() + 6 - d.getDay()); d.setHours(23, 59, 0, 0);
     return { due: d > std ? std : d };
   }
   const QUIZ_INTRO = 'Open note. You can take this quiz as many times as you like; your highest score counts.';
