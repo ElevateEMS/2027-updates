@@ -1252,8 +1252,22 @@
   }
 
 </style>
+<!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
+<link rel="stylesheet" href="exam-player.css?v=1">
+<link rel="stylesheet" href="quizzes.css?v=2">
+<script src="exam-player.js?v=1"></script>
+<script src="practice.js?v=1"></script>
+<script src="quizzes.js?v=2"></script>
 </head>
 <body>
+
+<div class="ai-modal-overlay" id="qzGradesModal" style="display:none;" onclick="if(event.target === this) qzCloseGrades()">
+  <div class="ai-modal">
+    <h3>All Grades</h3>
+    <div id="qzGradesList"></div>
+    <button class="ai-modal-close-btn" onclick="qzCloseGrades()">Close</button>
+  </div>
+</div>
 
 <div class="ai-modal-overlay" id="access-denied-modal" style="display:none;">
   <div class="ai-modal">
@@ -1386,7 +1400,7 @@
         <li class="review-assess-line" style="display:none;">Attended a review session and demonstrated a patient assessment</li>
         <li>Obtained CPR certification (if scheduling clinical shifts through Elevate EMS)</li>
         <li>Completed and uploaded the Vital Signs Practice Assignment, <b>or</b> will complete it during your first scheduled clinical shift <b>before</b> counting any patient contacts</li>
-        <li>Passed the Clinical Readiness Quiz in JB Learning</li>
+        <li>Passed the Clinical Readiness Quiz</li>
       </ul>
       <div class="pc-modal-btns">
         <button type="button" onclick="closeRideAlongReadinessConfirm_(false)">Go Back</button>
@@ -1438,6 +1452,13 @@
     <div class="quick-text">
       <div class="qt-title">Patient Scenarios</div>
       <div class="qt-sub">Practice simulated patient calls</div>
+    </div>
+  </button>
+  <button type="button" class="quick-card" id="practiceCard" onclick="qzOpenPractice()">
+    <div class="quick-icon">🎯</div>
+    <div class="quick-text">
+      <div class="qt-title">NREMT Practice</div>
+      <div class="qt-sub">Study Mode &amp; NREMT Simulation</div>
     </div>
   </button>
   <a class="quick-card" id="skillsVideoCard" href="https://www.youtube.com/playlist?list=PLhzt2ipKs-VKJJA_yLqpsiG6AuL9PbA8A" target="_blank" rel="noopener">
@@ -1584,14 +1605,14 @@
       <div class="quick-icon">📘</div>
       <div class="quick-text">
         <div class="qt-title">JB Learning Login</div>
-        <div class="qt-sub">Digital textbook, quizzes/exams, and course grade</div>
+        <div class="qt-sub">Digital textbook</div>
       </div>
     </a>
 
     <div class="quick-card" id="resScheduleLoading" style="cursor:default;">
       <div class="quick-icon">🗓️</div>
       <div class="quick-text">
-        <div class="qt-title">Suggested Schedule</div>
+        <div class="qt-title res-sched-title">Suggested Schedule</div>
         <div class="qt-sub">Loading…</div>
       </div>
     </div>
@@ -1599,18 +1620,19 @@
       <div class="res-doc-head">
         <div class="quick-icon">🗓️</div>
         <div class="quick-text">
-          <div class="qt-title">Suggested Schedule</div>
+          <div class="qt-title res-sched-title">Suggested Schedule</div>
+          <div class="qt-sub res-sched-sub" style="display:none;">Your quiz and exam due dates follow this schedule</div>
         </div>
       </div>
       <div class="res-doc-actions">
-        <button type="button" class="ai-btn" onclick="viewCohortDocument('schedule', 'Suggested Schedule')">View</button>
+        <button type="button" class="ai-btn" onclick="viewCohortDocument('schedule', scheduleTitle)">View</button>
         <button type="button" class="ai-btn res-doc-download-btn" onclick="downloadCohortDocument('schedule')">Download</button>
       </div>
     </div>
     <div class="quick-card" id="resScheduleNote" style="display:none; cursor:default;">
       <div class="quick-icon">🗓️</div>
       <div class="quick-text">
-        <div class="qt-title">Suggested Schedule</div>
+        <div class="qt-title res-sched-title">Suggested Schedule</div>
         <div class="qt-sub">Not uploaded yet — check back soon</div>
       </div>
     </div>
@@ -1750,6 +1772,12 @@
   <div class="access-banner" id="limitedBanner" style="display:none;">
     <b>Your portal access is limited.</b>
     Your instructors have limited your access until outstanding items are resolved. Please reach out to staff to restore full access.
+  </div>
+
+  <!-- Grades: coursework so far + counts; "View all grades" = every quiz and exam (quizzes.js) -->
+  <div class="assignment-item qzg-card" data-type="quiz" id="qzGradesCard">
+    <div class="ai-head"><div class="ai-title">📊 Grades</div></div>
+    <div class="qzg-body"><p class="qz-sub">Loading your grades…</p></div>
   </div>
 
   <div class="reminders-pdf-card" id="remindersPdfCard">
@@ -1892,9 +1920,17 @@
     <div class="ai-status-msg" data-status-msg></div>
   </div>
 
-  <div class="notice notice-orange" style="margin-bottom:16px;">
-    <b>Clinical Readiness Quiz Reminder</b>
-    Before you can begin patient contacts, you must also pass the Clinical Readiness Quiz in <a href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">JB Learning</a>.
+  <!-- Clinical Readiness Quiz: taken right here (quizzes.js qzPaintRide_ / qzStartQuiz('ride')); Passed = best score ≥ its pass mark. -->
+  <div class="assignment-item" data-type="quiz" data-qz-card="ride">
+    <div class="ai-head">
+      <div class="ai-title">Clinical Readiness Quiz</div>
+      <span class="ai-status pending" data-status-label>Not Passed</span>
+    </div>
+    <div class="ai-due"></div>
+    <div class="ai-desc">Required before you can begin patient contacts. Reviews scene safety, the primary assessment, SAMPLE/OPQRST, normal vital sign ranges and basic patient assessment.</div>
+    <div class="ai-desc" data-qz-ride-line style="margin-top:-6px;"></div>
+    <button type="button" class="ai-btn" data-qz-ride-btn onclick="qzStartQuiz('ride')">Start Quiz</button>
+    <div class="ai-desc" data-qz-ride-note style="display:none; margin:10px 0 0;">Quizzes are paused while your portal access is limited.</div>
   </div>
 
   <!-- Review Session: Assessment (cohorts that require it: the server says so, reviewAssess). Attend a review session
@@ -1928,7 +1964,7 @@
           <li class="review-assess-line" style="display:none;">Attended a review session and demonstrated a patient assessment</li>
           <li>Obtained CPR certification (if scheduling clinical shifts through Elevate EMS)</li>
           <li>Completed and uploaded the Vital Signs Practice Assignment, <b>or</b> will complete it during my first scheduled clinical shift <b>before</b> counting any patient contacts</li>
-          <li>Passed the Clinical Readiness Quiz in JB Learning</li>
+          <li>Passed the Clinical Readiness Quiz</li>
         </ul>
       </label>
     </div>
@@ -2645,7 +2681,7 @@
             <li>Review the other skills videos in case opportunities arise to perform these skills</li>
             <li>If scheduling clinical shifts through Elevate EMS - copy of CPR certification uploaded to assignments</li>
             <li>Obtain 5 sets of vital signs and upload documentation in your assignments</li>
-            <li>Pass the Clinical Readiness Quiz in <a href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">JB Learning</a></li>
+            <li>Pass the Clinical Readiness Quiz (on your Assignments page)</li>
             <li>Read the "Patient Contact Instructions" sheet before filling out your documents</li>
           </ul>
         </div>
@@ -3145,7 +3181,8 @@ function buildChapterCard(ch){
     + (inlineVideoChapter ? '<div class="inline-video-wrap" style="display:none;"></div>' : '')
     + (hasExtraPdf ? '<div class="inline-extra-wrap" style="display:none;"></div>' : '')
     + (ch.note ? `<div class="chapter-note">⚠️ ${ch.note}</div>` : '')
-    + (ch.n !== 39 ? `<div class="chapter-reminder">📝 Don't forget to take the Chapter ${ch.n} quiz in <a href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">JB Learning</a>.${ch.n === 12 ? " You'll also need to take the Pharmacology quiz." : ''}</div>` : '');
+    + (ch.n !== 39 ? `<div data-qz="${String(ch.n).padStart(2, '0')}"></div>` : '') // (quiz rows: quizzes.js fills them)
+    + (ch.n === 12 ? '<div data-qz="pharm"></div>' : '');
 
   card.appendChild(head);
   card.appendChild(body);
@@ -3187,9 +3224,9 @@ function renderChapters(filter){
     block.appendChild(innerList);
 
     const examReminder = document.createElement('div');
-    examReminder.className = 'module-exam-reminder';
-    examReminder.innerHTML = `🎓 Finished Module ${mod.num}? Take the Module ${mod.num} Exam in <a href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">JB Learning</a>.`
-      + (mod.num === 5 ? `<div style="margin-top:8px;">Just a reminder — the Final Exam will be in person at Academy Week. Study up and good luck!</div>` : '');
+    examReminder.className = 'module-exam-reminder qz-holder';
+    examReminder.innerHTML = `<div data-qz-exam="${mod.num}"></div>` // (the exam row: quizzes.js fills it)
+      + (mod.num === 5 ? `<div class="qz-final">Just a reminder — the Final Exam will be in person at Academy Week. Study up and good luck!</div>` : '');
     block.appendChild(examReminder);
 
     list.appendChild(block);
@@ -3197,6 +3234,7 @@ function renderChapters(filter){
 
   document.getElementById('progressNote').textContent =
     q ? `${shown} of ${chapters.length} chapters match` : '';
+  if(typeof qzPaint === 'function') qzPaint(); // (search redraws the chapters: refill their quiz rows)
 }
 
 document.getElementById('searchInput').addEventListener('input', e => renderChapters(e.target.value));
@@ -4789,6 +4827,7 @@ async function enterAppShell(){
   // they stay. Covers both full and resources-only logins; denied
   // attempts already returned above and aren't logged.
   logLoginEvent();
+  qzLoad(); // quiz / exam scores: Course Content rows, Grades card, Clinical Readiness Quiz
 
   if(access === 'resources'){
     applyResourcesOnlyNav();
@@ -5233,6 +5272,7 @@ const ASSIGNMENT_INFO = {
 };
 
 let jblCourseCodeValue = '';
+let scheduleTitle = 'Suggested Schedule'; // 'Course Schedule' for a class with custom quiz & exam deadlines (getResourcesInfo scheduleCustom)
 
 /* ---------------------------------------------------------
    INSTRUCTIONS FOLDS — replace the old ⓘ pop-ups. A labeled button that
@@ -5594,6 +5634,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
   if(type === 'ra-schedule') return; // its own Submit (submitSelfScheduled_); a Clinical Request completes it too
   if(type === 'review-assess') return; // nothing for them to submit: marked by their instructor
   if(type === 'roster') return; // signed on the Admin site's signing page — see loadRosterInfo_
+  if(type === 'quiz') return; // the Clinical Readiness Quiz: quizzes.js
 
   if(type === 'link'){
     // Stash the button's original text/onclick before markAssignmentDone
@@ -5757,6 +5798,7 @@ async function loadAssignmentStatus(){
         return;
       }
       if(type === 'roster') return; // the Orientation Roster card is set by loadRosterInfo_ (roster column H)
+      if(type === 'quiz' || !assignment) return; // the Clinical Readiness Quiz + Grades cards: quizzes.js
       resetAssignmentCardToPending(itemEl, type); // always reset first — see comment on that function for why
       if(items[assignment]){
         markAssignmentDone(itemEl, type, items[assignment].link);
@@ -5925,6 +5967,10 @@ async function loadResourcesPageInfo(){
 
     document.getElementById('resScheduleBtn').style.display = info.scheduleAvailable ? 'flex' : 'none';
     document.getElementById('resScheduleNote').style.display = info.scheduleAvailable ? 'none' : 'flex';
+    // A class with its own quiz & exam deadlines (Admin: Quiz & exam deadlines → Custom) follows its schedule for real.
+    scheduleTitle = info.scheduleCustom ? 'Course Schedule' : 'Suggested Schedule';
+    document.querySelectorAll('.res-sched-title').forEach(el => { el.textContent = scheduleTitle; });
+    document.querySelectorAll('.res-sched-sub').forEach(el => { el.style.display = info.scheduleCustom ? '' : 'none'; });
 
     const meetBtn = document.getElementById('resMeetBtn');
     const meetNote = document.getElementById('resMeetNote');
