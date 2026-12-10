@@ -1251,6 +1251,16 @@
     border:1.5px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; font-family:inherit;
   }
 
+/* Example buttons + pop-up (Submissions) */
+.ex-title { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ex-btn { font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--orange, #e07b39); background: #fff; color: var(--orange, #e07b39); cursor: pointer; line-height: 1.4; }
+.ex-btn:hover { background: var(--orange, #e07b39); color: #fff; }
+.ex-modal { max-width: 760px !important; width: 94vw; max-height: 92vh; display: flex; flex-direction: column; padding: 14px !important; }
+.ex-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.ex-head h3 { margin: 0; }
+.ex-x { border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; color: #555; padding: 0 4px; }
+.ex-img-wrap { overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid #ddd; border-radius: 6px; }
+.ex-img-wrap img { display: block; width: 100%; height: auto; }
 </style>
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=1">
@@ -2310,7 +2320,7 @@
 
       <div class="card" id="tr-card">
         <div class="section-title" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;" onclick="trToggleCollapse()">
-          <span>Clinical Training Record</span>
+          <span class="ex-title">Clinical Training Record <button type="button" class="ex-btn" onclick="event.stopPropagation(); showExample_('tr')">Example</button></span>
           <span id="tr-collapse-icon" style="font-size:12px; letter-spacing:0; text-transform:none; font-weight:600;">▾ Collapse</span>
         </div>
         <!-- Deliberately OUTSIDE #tr-body, so these stay visible even while
@@ -2361,7 +2371,7 @@
 
       <div class="card" id="pc-add-card">
         <div class="section-title" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;" onclick="pcAddToggleCollapse()">
-          <span id="pc-add-card-title">Add a Patient Contact</span>
+          <span class="ex-title"><span id="pc-add-card-title">Add a Patient Contact</span> <button type="button" class="ex-btn" onclick="event.stopPropagation(); showExample_('pc')">Example</button></span>
           <span id="pc-add-collapse-icon" style="font-size:12px; letter-spacing:0; text-transform:none; font-weight:600;">▾ Collapse</span>
         </div>
         <div id="pc-add-body">
@@ -2415,15 +2425,25 @@
 </div>
 
 <!-- No saved progress found modal -->
-<!-- Submit confirmation modal (shown if <10 contacts) -->
+<!-- Submit confirmation modal (every submit; the contacts paragraph only if <10) -->
 <div class="pc-modal-overlay" id="pc-confirm-modal" style="display:none;">
   <div class="pc-modal">
     <h3>Before You Submit</h3>
-    <p>You currently have <b id="pc-confirm-count"></b> of 10 real patient contacts. By submitting now, you acknowledge that if you do not obtain all 10 real contacts, you will be required to complete simulated contact(s) at Academy Week, which will require additional documentation from you during that week.</p>
+    <p id="pc-confirm-under10">You currently have <b id="pc-confirm-count"></b> of 10 real patient contacts. By submitting now, you acknowledge that if you do not obtain all 10 real contacts, you will be required to complete simulated contact(s) at Academy Week, which will require additional documentation from you during that week.</p>
+    <p><b>Please verify that your Clinical Training Record has one row for each patient contact.</b> Since a minimum of 5 patient contacts is required, at least 5 rows must be completed.</p>
+    <p>Please note that incomplete or inaccurate documentation will not be approved and will need to be corrected and resubmitted.</p>
     <div class="pc-modal-btns">
       <button onclick="pcCancelSubmit()">Go Back</button>
       <button class="pc-primary" onclick="pcConfirmSubmit()">I Understand, Submit</button>
     </div>
+  </div>
+</div>
+
+<!-- Example pop-up (Submissions: Clinical Training Record / Add a Patient Contact) -->
+<div class="pc-modal-overlay ex-overlay" id="ex-modal" style="display:none;" onclick="if(event.target===this) hideExample_()">
+  <div class="pc-modal ex-modal">
+    <div class="ex-head"><h3 id="ex-title">Example</h3><button type="button" class="ex-x" onclick="hideExample_()" aria-label="Close">&times;</button></div>
+    <div class="ex-img-wrap"><img id="ex-img" alt=""></div>
   </div>
 </div>
 
@@ -4405,13 +4425,21 @@ function pcTrySubmitDone(){
     setStatus(status, false, "Please fill out or upload your Clinical Training Record before submitting.");
     return;
   }
-  if(pcContacts.length < 10){
-    document.getElementById('pc-confirm-count').textContent = pcContacts.length;
-    document.getElementById('pc-confirm-modal').style.display = 'flex';
-  }else{
-    pcConfirmSubmit();
-  }
+  // Before You Submit, every time: the contacts paragraph only under 10; the training record + documentation notes always.
+  document.getElementById('pc-confirm-count').textContent = pcContacts.length;
+  document.getElementById('pc-confirm-under10').style.display = pcContacts.length < 10 ? '' : 'none';
+  document.getElementById('pc-confirm-modal').style.display = 'flex';
 }
+// Example pop-ups (pages 2 and 3 of the Patient Contact Instructions sample).
+const EXAMPLES_ = { tr: ['Clinical Training Record: Example', 'forms/Example_Clinical_Training_Record.png'], pc: ['Patient Contact Forms: Example', 'forms/Example_Patient_Contact_Form.png'] };
+function showExample_(k){
+  const x = EXAMPLES_[k]; if(!x) return;
+  document.getElementById('ex-title').textContent = x[0];
+  const img = document.getElementById('ex-img'); img.src = x[1]; img.alt = x[0];
+  document.getElementById('ex-modal').style.display = 'flex';
+}
+function hideExample_(){ document.getElementById('ex-modal').style.display = 'none'; }
+document.addEventListener('keydown', e => { if(e.key === 'Escape') hideExample_(); });
 function pcCancelSubmit(){
   document.getElementById('pc-confirm-modal').style.display = 'none';
 }
