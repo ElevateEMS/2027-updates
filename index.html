@@ -1429,8 +1429,11 @@
   <div class="ai-modal-overlay" id="standaloneFileViewer" style="display:none; align-items:stretch; padding:0; z-index:300;">
     <div style="background:#fff; width:100%; height:100%; display:flex; flex-direction:column;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); flex:none;">
-        <div id="standaloneFileViewerTitle" style="font-weight:800; font-size:15px; color:var(--navy);"></div>
-        <button type="button" class="ai-btn" style="margin:0; padding:8px 18px; flex:none;" onclick="closeStandaloneFileViewer()">Close</button>
+        <div id="standaloneFileViewerTitle" style="font-weight:800; font-size:15px; color:var(--navy); min-width:0; overflow-wrap:anywhere;"></div>
+        <div style="display:flex; gap:8px; flex:none;">
+          <button type="button" class="ai-btn" id="standaloneFileViewerShare" style="margin:0; padding:8px 14px; flex:none; background:#fff; color:var(--navy); border:1.5px solid var(--navy); display:none;" onclick="shareStandaloneFile_()">Save or Print</button>
+          <button type="button" class="ai-btn" style="margin:0; padding:8px 18px; flex:none;" onclick="closeStandaloneFileViewer()">Close</button>
+        </div>
       </div>
       <div id="standaloneFileViewerBody" style="flex:1; overflow-y:auto; padding:16px;"></div>
     </div>
@@ -4354,6 +4357,7 @@ function extFromMime_(mime){
 }
 
 function downloadDataUrl_(dataUrl, filename){
+  if(isStandaloneHomeScreenApp_() || isMobileDevice_()){ openStandaloneFileViewer_(dataUrl, filename); return; } // (see triggerFileDownload_)
   const a = document.createElement('a');
   a.href = dataUrl;
   a.download = filename;
@@ -6218,17 +6222,12 @@ function isMobileDevice_(){
   return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 }
 
+// Phones/iPads (Safari or the Home Screen app): every download opens in the in-portal viewer, with Save or Print
+// (the device's share sheet). Nothing leaves the portal, so the Home Screen app never gets stuck on a page with no
+// way back. Computers download the file as before.
 function triggerFileDownload_(url, filename, mimeType){
-  if(isStandaloneHomeScreenApp_()){
-    if(!url.startsWith('blob:')){
-      window.open(url, '_blank');
-      return;
-    }
+  if(isStandaloneHomeScreenApp_() || isMobileDevice_()){
     openStandaloneFileViewer_(url, filename, mimeType);
-    return;
-  }
-  if(isMobileDevice_()){
-    window.open(url, '_blank');
     return;
   }
   const a = document.createElement('a');
@@ -6245,34 +6244,55 @@ function triggerFileDownload_(url, filename, mimeType){
 // Patho, the Reminders checklist, FCP blank forms, Vital Signs template),
 // so falling back to filename's extension when mimeType is missing is
 // enough — no caller needs anything but PDF/image today.
+let standaloneFile_ = null; // { blob, name, url } for Save or Print
 async function openStandaloneFileViewer_(url, filename, mimeType){
   const viewer = document.getElementById('standaloneFileViewer');
   const body = document.getElementById('standaloneFileViewerBody');
+  const shareBtn = document.getElementById('standaloneFileViewerShare');
   document.getElementById('standaloneFileViewerTitle').textContent = filename || 'Document';
   body.innerHTML = '<div style="padding:24px; color:#5a6b76;">Please wait — loading…</div>';
+  shareBtn.style.display = 'none';
   viewer.style.display = 'flex';
-
-  const saveNoteHtml = '<div style="margin-top:16px; padding:12px 14px; background:var(--cream-deep,#F7F3EA); border-radius:10px; font-size:12.5px; color:#5a6b76;">To save a copy to your phone, open Elevate EMS in Safari or Chrome directly (not from your home screen icon) and use Download there.</div>';
+  if(standaloneFile_ && standaloneFile_.url) URL.revokeObjectURL(standaloneFile_.url);
+  standaloneFile_ = null;
 
   try{
-    const isImage = mimeType ? mimeType.startsWith('image/') : /\.(png|jpe?g|gif|webp)$/i.test(filename || '');
-    const isPdf = mimeType ? mimeType === 'application/pdf' : !isImage;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error("That file couldn't be found (" + res.status + ").");
+    const blob = await res.blob();
+    const type = mimeType || blob.type || (/\.pdf$/i.test(filename || '') ? 'application/pdf' : '');
+    const isImage = type ? type.startsWith('image/') : /\.(png|jpe?g|gif|webp)$/i.test(filename || '');
+    const isPdf = type === 'application/pdf' || (!isImage && /\.pdf$/i.test(filename || ''));
+    const blobUrl = URL.createObjectURL(type && type !== blob.type ? blob.slice(0, blob.size, type) : blob);
+    standaloneFile_ = { blob: type && type !== blob.type ? blob.slice(0, blob.size, type) : blob, name: filename || 'Document', url: blobUrl };
     if(isPdf){
       body.innerHTML = ''; // renderPdfIntoContainer_ builds its own canvas elements
-      await renderPdfIntoContainer_(url, body);
-      body.insertAdjacentHTML('beforeend', saveNoteHtml);
+      await renderPdfIntoContainer_(blobUrl, body);
     }else if(isImage){
-      body.innerHTML = `<img src="${url}" style="width:100%; height:auto; display:block;">` + saveNoteHtml;
+      body.innerHTML = '<img src="' + blobUrl + '" alt="" style="width:100%; height:auto; display:block;">';
     }else{
-      body.innerHTML = '<div style="padding:24px; color:#5a6b76;">This file type can\'t be previewed here.</div>' + saveNoteHtml;
+      body.innerHTML = '<div style="padding:24px; color:#5a6b76;">This file type can\'t be previewed here. Use Save or Print to open it.</div>';
     }
+    shareBtn.style.display = '';
   }catch(err){
     console.error("openStandaloneFileViewer_ error:", err);
-    body.innerHTML = '<div style="padding:24px; color:#c0392b;">Something went wrong loading this document.</div>' + saveNoteHtml;
+    body.innerHTML = '<div style="padding:24px; color:#c0392b;">Something went wrong loading this document' + (err && err.message ? ': ' + escapeHtml_(err.message) : '.') + ' Please try again in a moment.</div>';
   }
 }
-
+// Save or Print: the device's share sheet (Save to Files, Print, AirDrop, Mail…), which works in the Home Screen app too.
+async function shareStandaloneFile_(){
+  const f = standaloneFile_; if(!f) return;
+  const name = /\.[a-z0-9]+$/i.test(f.name) ? f.name : f.name + (f.blob.type === 'application/pdf' ? '.pdf' : f.blob.type === 'image/png' ? '.png' : f.blob.type.indexOf('jpeg') !== -1 ? '.jpg' : '');
+  const file = new File([f.blob], name, { type: f.blob.type });
+  try{
+    if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: f.name }); return; }
+  }catch(err){ if(err && err.name === 'AbortError') return; console.error("share error:", err); }
+  // No share sheet (some computers/browsers): a regular download instead.
+  const a = document.createElement('a'); a.href = f.url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
 function closeStandaloneFileViewer(){
+  if(standaloneFile_ && standaloneFile_.url) URL.revokeObjectURL(standaloneFile_.url);
+  standaloneFile_ = null;
   document.getElementById('standaloneFileViewer').style.display = 'none';
   document.getElementById('standaloneFileViewerBody').innerHTML = '';
 }
